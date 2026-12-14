@@ -18,7 +18,9 @@ RAW_SCRIPT_DIR="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 RUN_ID="$$-$(date +%s)-${RANDOM}-${RANDOM}"
 
 ACTION=""
-TARGET_DIR="${JUSTPLAN_TARGET_DIR:-${HOME}/.gemini/config/skills}"
+TARGET_DIR="${JUSTPLAN_TARGET_DIR:-${HOME}/.agents/skills}"
+TARGET_SET_BY_CLI=0
+AGENT_PRESET=""
 FORCE=0
 DRY_RUN=0
 
@@ -37,7 +39,9 @@ usage() {
   cat <<EOF
 Usage: $(basename -- "$0") [install|uninstall] [options]
 
-Install, cleanly update, or uninstall the 5-Skill justplan suite.
+Install, cleanly update, or uninstall the cross-agent 5-Skill justplan suite.
+Compatible with any agent supporting the open SKILL.md standard
+(Claude Code, Codex CLI, Cursor, Antigravity, Gemini CLI, OpenCode, etc.).
 Only the 5 whitelisted directories are ever touched:
   justplan, justplan-discuss, justplan-phase, justplan-run, justplan-check
 
@@ -47,15 +51,23 @@ Actions:
 
 Options:
   --uninstall         Alias for the uninstall action
-  --target <dir>      Target skills directory (also supports --target=<dir>)
-                      Precedence: --target > \$JUSTPLAN_TARGET_DIR > ~/.gemini/config/skills
+  --agent <name>      Preset target directory for a specific agent or scope (supports --agent=<name>):
+                        agents       -> ~/.agents/skills (default universal global)
+                        antigravity  -> ~/.gemini/config/skills
+                        claude       -> ~/.claude/skills
+                        codex        -> ~/.codex/skills
+                        cursor       -> ~/.cursor/skills
+                        project      -> ./.agents/skills (current project-local shared skills)
+  --target <dir>      Custom target skills directory (also supports --target=<dir>)
+                      Mutually exclusive with --agent.
+                      Precedence: --target / --agent > \$JUSTPLAN_TARGET_DIR > ~/.agents/skills
   --force             On install: overwrite existing unmanaged directories
                       On uninstall: ALSO delete unmanaged whitelisted directories
   --dry-run           Run pre-flight checks and preview actions without modifying files
   -h, --help          Show this help message
 
 Environment:
-  JUSTPLAN_TARGET_DIR Default target skills directory (overridden by --target)
+  JUSTPLAN_TARGET_DIR Default target skills directory (overridden by --target or --agent)
 
 Requirements:
   Requires python3 and kernel/filesystem exclusive-rename support:
@@ -63,6 +75,35 @@ Requirements:
   - Linux: renameat2(..., RENAME_NOREPLACE)
   Fails closed before any live directory mutation if unavailable.
 EOF
+}
+
+resolve_agent_target() {
+  local agent="$1"
+  case "${agent}" in
+    agents)
+      echo "${HOME}/.agents/skills"
+      ;;
+    antigravity)
+      echo "${HOME}/.gemini/config/skills"
+      ;;
+    claude)
+      echo "${HOME}/.claude/skills"
+      ;;
+    codex)
+      echo "${HOME}/.codex/skills"
+      ;;
+    cursor)
+      echo "${HOME}/.cursor/skills"
+      ;;
+    project)
+      echo "${PWD}/.agents/skills"
+      ;;
+    *)
+      echo "Error: unknown agent preset '${agent}'." >&2
+      echo "Supported --agent values: agents, antigravity, claude, codex, cursor, project" >&2
+      return 1
+      ;;
+  esac
 }
 
 set_action() {
@@ -564,12 +605,31 @@ while [[ $# -gt 0 ]]; do
       set_action "uninstall"
       shift
       ;;
+    --agent)
+      if [[ $# -lt 2 ]] || is_flag_like_target "$2"; then
+        echo "Error: --agent requires a valid preset name (agents, antigravity, claude, codex, cursor, project)." >&2
+        exit 1
+      fi
+      AGENT_PRESET="$2"
+      TARGET_DIR="$(resolve_agent_target "${AGENT_PRESET}")"
+      shift 2
+      ;;
+    --agent=*)
+      AGENT_PRESET="${1#--agent=}"
+      if is_flag_like_target "${AGENT_PRESET}"; then
+        echo "Error: --agent requires a valid preset name (agents, antigravity, claude, codex, cursor, project)." >&2
+        exit 1
+      fi
+      TARGET_DIR="$(resolve_agent_target "${AGENT_PRESET}")"
+      shift
+      ;;
     --target)
       if [[ $# -lt 2 ]] || is_flag_like_target "$2"; then
         echo "Error: --target requires a valid directory path (not missing, empty, or a flag)." >&2
         exit 1
       fi
       TARGET_DIR="$2"
+      TARGET_SET_BY_CLI=1
       shift 2
       ;;
     --target=*)
@@ -578,6 +638,7 @@ while [[ $# -gt 0 ]]; do
         echo "Error: --target requires a valid directory path (not empty or a flag)." >&2
         exit 1
       fi
+      TARGET_SET_BY_CLI=1
       shift
       ;;
     --force)
@@ -601,6 +662,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 ACTION="${ACTION:-install}"
+
+if [[ ${TARGET_SET_BY_CLI} -eq 1 && -n "${AGENT_PRESET}" ]]; then
+  echo "Error: --target and --agent cannot be used together." >&2
+  exit 1
+fi
 
 # Canonicalize source and target paths BEFORE any safety check or dry-run (B2, R1).
 SCRIPT_DIR="$(canonicalize_path "${RAW_SCRIPT_DIR}")" || {

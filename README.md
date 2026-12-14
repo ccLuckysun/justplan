@@ -1,12 +1,12 @@
 # `justplan` — 轻量级 5-Skill 计划与执行套件
 
-`justplan` 是一套面向 Antigravity 的**纯 Markdown、单文件自包含**计划与执行套件，用极简文本结构和严格状态机把「立项规划 → 需求补盲 → 递归拆分 → 精准执行 → 人工验收 → 进度核对」闭环落到项目内的 `plans/` 目录中。
+`justplan` 是一套**跨 Agent 通用的纯 Markdown、单文件自包含**计划与执行套件（兼容 Claude Code、Codex CLI、Cursor、Antigravity、Gemini CLI 及任何支持开放 `SKILL.md` 规范的 Agent），用极简文本结构和严格状态机把「立项规划 → 需求补盲 → 递归拆分 → 精准执行 → 人工验收 → 进度核对」闭环落到项目内的 `plans/` 目录中。
 
 ---
 
 ## 一、设计理念
 
-- **纯 Markdown 自包含**：全部 5 个 Skill 均为独立 `SKILL.md`，零外部 `workflows/` 或脚本依赖，直接安装至 `~/.gemini/config/skills/`。
+- **纯 Markdown 自包含、跨 Agent 通用**：全部 5 个 Skill 均为标准 YAML frontmatter + 独立 `SKILL.md`，零平台私有依赖、零外部脚本，既支持斜杠命令调用（如 `/justplan`），也支持自然语言触发；可一键安装到 `~/.agents/skills/`、Claude Code、Codex CLI、Cursor、Antigravity 或项目本地 `.agents/skills/`。
 - **唯一事实来源 + 派生总表**：每个步骤的定义、状态、已拍板决策与异常复盘**只由所属 `PLAN.md` 权威持有**；`plans/PROGRESS.md` 是可重建的全局派生视图。发生冲突时一律以所属 `PLAN.md` 为准。
 - **结果驱动、反冗余**：每步只写「一句话交付目标 + 可观测验收标准」，禁用“完成配置 / 优化体验 / 确保正常”等模糊表述；默认每层 3–6 步（允许自然成立的 2 步），不提前堆砌代码、参数或命令。
 - **范围冻结与人工验收闭环**：执行时先冻结叶节点队列与硬边界，绝不越界偷跑；AI 完成只能标 `[?]`，必须经人工明确验收才升 `[x]`。
@@ -181,7 +181,16 @@ plans/
 
 ## 七、安装、更新与卸载
 
-使用仓库根目录的 `./install.sh` 管理安装，默认目标为 `~/.gemini/config/skills/`。
+使用仓库根目录的 `./install.sh` 管理安装，默认目标为通用全局目录 `~/.agents/skills/`，也可通过 `--agent` 一键指定各主流 Agent 目录或项目级共享目录：
+
+| `--agent` 预设值 | 目标路径 | 适用范围 |
+|---|---|---|
+| `agents`（默认） | `~/.agents/skills` | 通用全局（Codex CLI / Claude Code / Cursor / OpenCode 等通用发现路径） |
+| `antigravity` | `~/.gemini/config/skills` | Antigravity 全局配置 |
+| `claude` | `~/.claude/skills` | Claude Code 全局配置 |
+| `codex` | `~/.codex/skills` | Codex CLI 全局配置 |
+| `cursor` | `~/.cursor/skills` | Cursor 全局配置 |
+| `project` | `./.agents/skills` | 当前项目级共享目录（团队协作、多 Agent 共用） |
 
 ### 命令与选项完整速查
 
@@ -189,8 +198,9 @@ plans/
 |---|---|
 | `install`（默认动作） | 将全部 5 个 Skill 预暂存校验并通过备份回滚机制安装或干净更新到目标目录 |
 | `uninstall` / `--uninstall` | 卸载已安装的受管 `justplan` Skill 目录，绝不触碰其他任何 Skill |
-| `--target <dir>` / `--target=<dir>` | 指定目标 Skills 目录；优先级高于环境变量 `JUSTPLAN_TARGET_DIR` 与默认路径 `~/.gemini/config/skills` |
-| `JUSTPLAN_TARGET_DIR`（环境变量） | 覆盖默认目标目录（低于 `--target` 优先级） |
+| `--agent <name>` / `--agent=<name>` | 按预设安装/卸载到指定 Agent 或项目目录（与 `--target` 互斥） |
+| `--target <dir>` / `--target=<dir>` | 指定自定义目标 Skills 目录（与 `--agent` 互斥）；优先级：`--target` / `--agent` > `JUSTPLAN_TARGET_DIR` > `~/.agents/skills` |
+| `JUSTPLAN_TARGET_DIR`（环境变量） | 覆盖默认目标目录（低于 `--target` / `--agent` 优先级） |
 | `--force` | **安装时**：覆盖已存在的未托管同名目录；**卸载时（高危提示）**：**也会一并删除未托管的 5 个白名单同名目录**，使用前请先备份 |
 | `--dry-run` | 完整执行路径规范化、源码重叠检查与冲突预检并打印计划动作，不改动磁盘 |
 | `-h` / `--help` | 打印完整命令行帮助 |
@@ -212,22 +222,28 @@ plans/
 # 1. 预演安装（执行全部路径与冲突预检，不改动任何文件）
 ./install.sh --dry-run
 
-# 2. 安装或幂等更新到默认目录 ~/.gemini/config/skills/
+# 2. 安装或幂等更新到通用默认目录 ~/.agents/skills/
 ./install.sh
 
-# 3. 安装到指定目录（优先级：--target > JUSTPLAN_TARGET_DIR > 默认路径）
+# 3. 按 Agent 预设安装（如 Antigravity / Claude Code / Codex / Cursor / 当前项目）
+./install.sh --agent antigravity
+./install.sh --agent claude
+./install.sh --agent codex
+./install.sh --agent cursor
+./install.sh --agent project
+
+# 4. 安装到自定义目录（优先级：--target / --agent > JUSTPLAN_TARGET_DIR > 默认路径）
 ./install.sh --target /tmp/test-skills
 JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 
-# 4. 确认覆盖同名自定义目录时显式使用 --force
+# 5. 确认覆盖同名自定义目录时显式使用 --force
 ./install.sh --force
 
-# 5. 干净卸载（仅移除 5 个受管目录，不触碰其他 Skill）
+# 6. 干净卸载（仅移除 5 个受管目录，不触碰其他 Skill；卸载指定 Agent 时加 --agent <name>）
 ./install.sh uninstall
-# 或
-./install.sh --uninstall
+./install.sh uninstall --agent antigravity
 
-# 6. 强制连同未托管的白名单同名目录一起删除（请先确认已备份）
+# 7. 强制连同未托管的白名单同名目录一起删除（请先确认已备份）
 ./install.sh uninstall --force
 
 # 查看完整帮助
