@@ -844,6 +844,26 @@ do_install() {
     echo "${dst}"
   done
   echo "Done: installed 5 justplan skills into ${TARGET_DIR}."
+  case "${AGENT_PRESET}" in
+    codex)
+      echo "Verify: open Codex CLI and run '/skills' or type '\$justplan 为这个项目制定计划'."
+      ;;
+    claude)
+      echo "Verify: open Claude Code in your project and type '/justplan 为这个项目制定计划'."
+      ;;
+    antigravity)
+      echo "Verify: open Antigravity in your project and type '/justplan 为这个项目制定计划'."
+      ;;
+    cursor)
+      echo "Verify: open Cursor and prompt '使用 justplan 为这个项目制定计划'."
+      ;;
+    project)
+      echo "Verify: open your project in any agent supporting .agents/skills and prompt '使用 justplan 为这个项目制定计划'."
+      ;;
+    *)
+      echo "First prompt: '/justplan 为这个项目制定计划' (or '\$justplan ...' in Codex / '使用 justplan ...' in any agent)."
+      ;;
+  esac
 }
 
 do_uninstall() {
