@@ -10,7 +10,7 @@ description: >-
   `justplan-phase`), explore requirements or assess readiness (use
   `justplan-discuss`), or initialize projects, view plain overview, repair
   purely plan-document drift without code auditing, or archive milestones (use
-  `justplan`).
+  `justplan-init`).
 ---
 
 # justplan-check — 只读证据审计与文档状态对齐
@@ -19,7 +19,7 @@ description: >-
 
 ## 职责边界与只读铁律
 
-- **代码取证 vs 纯文档修复（R6）**：本 Skill 负责**结合代码与交付物做只读证据审计**；若用户仅需修复 `PLAN.md` 与 `PROGRESS.md` 之间的纯文档漂移（无需查代码），直接路由至 `/justplan`；若自然语言含糊（如“进度不对帮我同步”），先澄清事实来源再执行。
+- **代码取证 vs 纯文档修复（R6）**：本 Skill 负责**结合代码与交付物做只读证据审计**；若用户仅需修复 `PLAN.md` 与 `PROGRESS.md` 之间的纯文档漂移（无需查代码），直接路由至 `/justplan-init`；若自然语言含糊（如“进度不对帮我同步”），先澄清事实来源再执行。
 - **严禁改业务代码**：绝不修改任何业务源码、配置或脚本，绝不顺手补做未完成任务（需补做应提示改用 `/justplan-run`）。
 - **默认只读命令边界**：核查仅使用只读手段（读文件、列目录、静态搜索、`git status` / `git log` / `git diff` 等）；**默认严禁执行**会写缓存、改动构建产物、安装依赖、触发迁移或影响外部环境的命令。若某条验收标准无法通过只读手段核验，直接标为 `无法核实` 并交人工裁定。
 - **未经确认绝不改文档**：完整输出差异表并获得用户明确确认前，严禁修改任何 `PLAN.md` 或 `plans/PROGRESS.md`。
@@ -94,7 +94,7 @@ description: >-
 - **权威来源**：每个步骤的定义、状态、已拍板决策与异常复盘，只由定义该步骤的所属 `PLAN.md` 持有权威状态。
 - **派生视图**：`plans/PROGRESS.md` 是可重建的派生进度总表。若与所属 `PLAN.md` 冲突，一律以所属 `PLAN.md` 为准，严禁反向拿 `PROGRESS.md` 静默覆盖任何 `PLAN.md`。
 - **落脚点**：顶层未展开步骤的决策与验收标准直接写在 `plans/PLAN.md` 对应步骤下，不为记决策强建空子目录；已展开步骤的全局约束留在父 `PLAN.md`，子 `PLAN.md` 只记本层新增决策与子步细节，不双份复制。
-- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan`、先打回再重拆→先 `justplan` 标 `[!]` 再 `justplan-phase`。
+- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan-init`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan-init`、先打回再重拆→先 `justplan-init` 标 `[!]` 再 `justplan-phase`。
 
 ### 2. 节点类型、标准行与语言风格
 - **单步标准行（所有 `PLAN.md` 统一）**：

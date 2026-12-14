@@ -15,7 +15,7 @@
    - `plans/archive/<里程碑>/`：**历史归档**，一轮全部验收 `[x]` 后整棵迁入，保持当前目录清爽。
 
 2. **最短日常工作流（正常只需 3 步）**：
-   - **建计划**：`用 justplan 为这个项目制定计划` → 确认顶层方向草案
+   - **建计划**：`用 justplan-init 为这个项目制定计划` → 确认顶层方向草案
    - **拆任务**：`用 justplan-phase 拆分阶段 1` → 确认 `[AI]` / `[人工]` 子步骤清单
    - **去执行**：`用 justplan-run 执行 1.1` → AI 完成标 `[?]`，你回复 `验收通过 1.1` 才标 `[x]`
    > 仅当某步需求模糊时才用 `justplan-discuss`；仅当外部开发或手动改代码后才用 `justplan-check` 核对对齐。
@@ -37,7 +37,7 @@
 
 | 你想干嘛 | 对应 Skill | 一句话触发示例 |
 |---|---|---|
-| 立项建总计划、看总进度、批量验收/打回、里程碑归档 | `justplan` | `用 justplan 为这个项目制定计划` / `验收通过 1.3` |
+| 立项建总计划、看总进度、批量验收/打回、里程碑归档 | `justplan-init` | `用 justplan-init 为这个项目制定计划` / `验收通过 1.3` |
 | 某一步需求还不清、边界没拍板（按需） | `justplan-discuss` | `用 justplan-discuss 讨论一下 2.1` |
 | 把某个宏观阶段拆成可执行的 `[AI]` / `[人工]` 子步，或返工重拆 | `justplan-phase` | `用 justplan-phase 拆分阶段 1` |
 | 精准执行指定步骤/区间（绝不越界偷跑） | `justplan-run` | `用 justplan-run 执行 1.1` / `用 justplan-run 执行 2.1-2.3` |
@@ -45,7 +45,7 @@
 
 ```mermaid
 flowchart LR
-    P["justplan<br/>立项 · 总览 · 验收 · 归档"] --> PH["justplan-phase<br/>拆成 AI / 人工 子步骤"]
+    P["justplan-init<br/>立项 · 总览 · 验收 · 归档"] --> PH["justplan-phase<br/>拆成 AI / 人工 子步骤"]
     PH --> R["justplan-run<br/>冻结范围 · 逐步执行 · 停靠验收"]
     PH -. "需求不清时" .-> D["justplan-discuss<br/>补盲 · 5项就绪拍板"] --> PH
     R --> P
@@ -153,7 +153,7 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 ├── README.md
 ├── install.sh
 ├── skills/
-│   ├── justplan/SKILL.md
+│   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md

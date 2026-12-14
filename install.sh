@@ -4,7 +4,7 @@ set -euo pipefail
 # Strict whitelist of the 5 skill directories managed by the justplan suite.
 # Never reads, modifies, or deletes any other directory in the target folder.
 readonly SKILLS=(
-  "justplan"
+  "justplan-init"
   "justplan-discuss"
   "justplan-phase"
   "justplan-run"
@@ -43,7 +43,7 @@ Install, cleanly update, or uninstall the cross-agent 5-Skill justplan suite.
 Compatible with any agent supporting the open SKILL.md standard
 (Claude Code, Codex CLI, Cursor, Antigravity, Gemini CLI, OpenCode, etc.).
 Only the 5 whitelisted directories are ever touched:
-  justplan, justplan-discuss, justplan-phase, justplan-run, justplan-check
+  justplan-init, justplan-discuss, justplan-phase, justplan-run, justplan-check
 
 Actions:
   install             Stage, validate, and install/update the 5 skills with backup/rollback (default)
@@ -846,22 +846,22 @@ do_install() {
   echo "Done: installed 5 justplan skills into ${TARGET_DIR}."
   case "${AGENT_PRESET}" in
     codex)
-      echo "Verify: open Codex CLI and run '/skills' or type '\$justplan 为这个项目制定计划'."
+      echo "Verify: open Codex CLI and run '/skills' or type '\$justplan-init 为这个项目制定计划'."
       ;;
     claude)
-      echo "Verify: open Claude Code in your project and type '/justplan 为这个项目制定计划'."
+      echo "Verify: open Claude Code in your project and type '/justplan-init 为这个项目制定计划'."
       ;;
     antigravity)
-      echo "Verify: open Antigravity in your project and type '/justplan 为这个项目制定计划'."
+      echo "Verify: open Antigravity in your project and type '/justplan-init 为这个项目制定计划'."
       ;;
     cursor)
-      echo "Verify: open Cursor and prompt '使用 justplan 为这个项目制定计划'."
+      echo "Verify: open Cursor and prompt '使用 justplan-init 为这个项目制定计划'."
       ;;
     project)
-      echo "Verify: open your project in any agent supporting .agents/skills and prompt '使用 justplan 为这个项目制定计划'."
+      echo "Verify: open your project in any agent supporting .agents/skills and prompt '使用 justplan-init 为这个项目制定计划'."
       ;;
     *)
-      echo "First prompt: '/justplan 为这个项目制定计划' (or '\$justplan ...' in Codex / '使用 justplan ...' in any agent)."
+      echo "First prompt: '/justplan-init 为这个项目制定计划' (or '\$justplan-init ...' in Codex / '使用 justplan-init ...' in any agent)."
       ;;
   esac
 }

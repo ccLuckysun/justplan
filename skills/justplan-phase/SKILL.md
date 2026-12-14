@@ -1,7 +1,7 @@
 ---
 name: justplan-phase
 description: >-
-  当用户需要将某个步骤递归展开为嵌套子目录 `<NN-短名>/PLAN.md`，或对已有子树执行返工重拆并同步各级 `PLAN.md` 与 `plans/PROGRESS.md` 时使用（如 `/justplan-phase 1` 或 `/justplan-phase 1.2`）。禁止用于执行业务代码或运行任务（改用 `justplan-run`）、顶层项目立项/总览/批量验收/归档（改用 `justplan`）、不做拆分的纯需求澄清（改用 `justplan-discuss`）、只读核查代码与交付物对齐进度（改用 `justplan-check`）。
+  当用户需要将某个步骤递归展开为嵌套子目录 `<NN-短名>/PLAN.md`，或对已有子树执行返工重拆并同步各级 `PLAN.md` 与 `plans/PROGRESS.md` 时使用（如 `/justplan-phase 1` 或 `/justplan-phase 1.2`）。禁止用于执行业务代码或运行任务（改用 `justplan-run`）、顶层项目立项/总览/批量验收/归档（改用 `justplan-init`）、不做拆分的纯需求澄清（改用 `justplan-discuss`）、只读核查代码与交付物对齐进度（改用 `justplan-check`）。
 ---
 
 # justplan-phase — 子文件夹递归展开与返工重拆
@@ -12,9 +12,9 @@ description: >-
 - **只负责**：按需创建 `<NN-短名>/PLAN.md`、编写结果驱动的子步骤清单、对已有子树出具「保留 / 替换 / 废弃」重拆方案、按固定写入顺序同步父指针/祖先汇总/`PROGRESS.md`。
 - **严禁越权**：
   - 严禁执行业务代码、跑构建脚本或顺手完成子步骤（交由 `justplan-run`）。
-  - 严禁顶层立项、里程碑归档或人工批量验收（交由 `justplan`）。
+  - 严禁顶层立项、里程碑归档或人工批量验收（交由 `justplan-init`）。
   - 严禁在需求不清时硬拆凑步（交由 `justplan-discuss`），严禁做代码进度审计（交由 `justplan-check`）。
-- **常见歧义分流**：若用户要求“把 `2` 打回并重拆”，应先由 `/justplan` 将 `2` 标为 `[!]` 并记录打回原因，再由本 Skill 执行重拆。
+- **常见歧义分流**：若用户要求“把 `2` 打回并重拆”，应先由 `/justplan-init` 将 `2` 标为 `[!]` 并记录打回原因，再由本 Skill 执行重拆。
 
 ## 执行流程
 
@@ -101,7 +101,7 @@ description: >-
 - **权威来源**：每个步骤的定义、状态、已拍板决策与异常复盘，只由定义该步骤的所属 `PLAN.md` 持有权威状态。
 - **派生视图**：`plans/PROGRESS.md` 是可重建的派生进度总表。若与所属 `PLAN.md` 冲突，一律以所属 `PLAN.md` 为准，严禁反向拿 `PROGRESS.md` 静默覆盖任何 `PLAN.md`。
 - **落脚点**：顶层未展开步骤的决策与验收标准直接写在 `plans/PLAN.md` 对应步骤下，不为记决策强建空子目录；已展开步骤的全局约束留在父 `PLAN.md`，子 `PLAN.md` 只记本层新增决策与子步细节，不双份复制。
-- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan`、先打回再重拆→先 `justplan` 标 `[!]` 再 `justplan-phase`。
+- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan-init`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan-init`、先打回再重拆→先 `justplan-init` 标 `[!]` 再 `justplan-phase`。
 
 ### 2. 节点类型、标准行与语言风格
 - **单步标准行（所有 `PLAN.md` 统一）**：

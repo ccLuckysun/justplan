@@ -1,10 +1,10 @@
 ---
-name: justplan
+name: justplan-init
 description: >-
   当用户需要项目立项（创建 `plans/PLAN.md` 与 `plans/PROGRESS.md`）、查看全局进度总览、人工批量验收或打回 `[?]` 步骤（含父节点整体验收）、调整顶层大纲、修复 `plans/` 文档漂移，或将已完成里程碑归档到 `plans/archive/` 时使用。禁止用于单步需求澄清与就绪评估（改用 `justplan-discuss`）、子目录递归拆分或子树重拆（改用 `justplan-phase`）、执行任务或编写业务代码（改用 `justplan-run`）、只读核查代码与交付物对齐进度（改用 `justplan-check`）。
 ---
 
-# justplan — 项目立项、全局总览、人工验收与里程碑归档
+# justplan-init — 项目立项、全局总览、人工验收与里程碑归档
 
 本 Skill 负责 `plans/` 活动计划树的顶层生命周期管理：立项、总览、人工验收/打回、顶层调整、异常修复与里程碑归档。
 
@@ -124,7 +124,7 @@ description: >-
 - **权威来源**：每个步骤的定义、状态、已拍板决策与异常复盘，只由定义该步骤的所属 `PLAN.md` 持有权威状态。
 - **派生视图**：`plans/PROGRESS.md` 是可重建的派生进度总表。若与所属 `PLAN.md` 冲突，一律以所属 `PLAN.md` 为准，严禁反向拿 `PROGRESS.md` 静默覆盖任何 `PLAN.md`。
 - **落脚点**：顶层未展开步骤的决策与验收标准直接写在 `plans/PLAN.md` 对应步骤下，不为记决策强建空子目录；已展开步骤的全局约束留在父 `PLAN.md`，子 `PLAN.md` 只记本层新增决策与子步细节，不双份复制。
-- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan`、先打回再重拆→先 `justplan` 标 `[!]` 再 `justplan-phase`。
+- **显式指令与歧义分流**：显式调用 `justplan*`（斜杠命令或自然语言点名）时严格遵守本 Skill 边界，越界动作不代执行并指明后续 Skill；自然语言存在歧义时（如“同步进度”“验收 2.1”“打回并重拆”），先澄清事实来源或分步顺序：文档漂移修复→`justplan-init`、外部代码取证→`justplan-check`、本会话刚完成批次验收→`justplan-run`、历史/批量/父级验收→`justplan-init`、先打回再重拆→先 `justplan-init` 标 `[!]` 再 `justplan-phase`。
 
 ### 2. 节点类型、标准行与语言风格
 - **单步标准行（所有 `PLAN.md` 统一）**：
