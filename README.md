@@ -116,13 +116,15 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 4. 先更新所属 `PLAN.md`，再同步祖先与 `PROGRESS.md`；无法同步时报告差异。
 ```
 
-### 4. 用 `/swarm` 或其他 AI 执行某一步（跨窗口自动读计划）
-- `justplan-init` 立项确认后，会默认在项目根目录安全创建/追加 `AGENTS.md`（若已有 `CLAUDE.md` / `GEMINI.md` 一并按 `<!-- justplan:start --> ... <!-- justplan:end -->` 标记块无损追加），让**未调用 `justplan-*` 的任意 AI 都会先读 `plans/` 再动工**，且不擅自改写计划状态。
-- 当你想用 `/swarm`、Codex、Claude Code 或 Cursor 集中火力高质量完成某一步（如 `1.2`）时，直接发：
+### 4. 用 `/swarm` 或其他 AI 执行某一步 & `/plans/` Git 隔离
+- **跨 Agent 入口规则（在宿主实际加载对应入口文件时生效）**：`justplan-init` 立项确认时，会在草案中预览并按你所选宿主在项目根目录写入受管规则块（默认 `AGENTS.md`，并按需同步至未通过 `@AGENTS.md` 引用的 `CLAUDE.md` 或 `GEMINI.md`，保留受管块外全部原有内容）。显式调用任一 `justplan-*` 按对应 Skill 权限写计划；外部执行器及其子 Agent 一律只读 `plans/`，不改计划文件。
+- **`/plans/` 不入 Git（防多轮开发与分支冲突）**：立项时若检测到 Git 仓库，默认在 `.gitignore` 追加根目录锚定受管块 `# justplan:start` → `/plans/` → `# justplan:end`（绝不误伤 `src/plans/` 等业务子目录；不想改 `.gitignore` 时可选本地 `.git/info/exclude`）。每一轮开发全部 `[x]` 后，可放心归档至本地 `plans/archive/<里程碑>/` 或经确认清理 `plans/` 开启下一版，全程不产生 Git 冲突。
+- **存量接入与安全退出**：已有 `plans/` 的老项目或准备卸载时，可通过 `justplan-init` 独立接入、更新或仅移除受管块（绝不删除整个 `AGENTS.md` / `.gitignore`）。
+- **用 `/swarm` 集中火力执行单个 `[AI]` 叶节点**（多步或含 `[人工]` 步的容器编排建议用 `justplan-run`）：
   ```text
-  /swarm 请按 plans/ 中的步骤 1.2 执行开发（先读 plans/PLAN.md、plans/PROGRESS.md 与 1.2 所属子计划，严格遵守全局约束与验收标准，不要改动 plans/ 目录）
+  /swarm 请按 plans/ 中的 [AI] 叶节点 1.2.1 执行开发（先读 plans/PLAN.md、plans/PROGRESS.md 及 1.2.1 沿线全部祖先计划，核对状态与依赖，把范围、约束、验收标准与“禁止改动 plans/”写入每个 worker 简报，完成后返回可复核产物与验证证据）
   ```
-- 执行完成后，切回一句 `用 justplan-check 核对 1.2 的完成情况`，只读取证并经你确认后写回 `[?]` → `验收通过 1.2`。
+- **核对与验收收尾**：外部执行完成后，运行 `用 justplan-check 核对 1.2.1` → 输出逐叶差异表，证据充分且经你确认后对齐 `[?]`（运行态或证据不足项保持原状）→ 逐项确认叶节点 `验收通过 1.2.1`（`[?] → [x]`）；待同一父阶段下全部子步 `[x]` 后，再做父级整体验收。
 
 ---
 
@@ -137,7 +139,8 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 - **五步固定写入与并发提示**：写前按写入粒度重读比对快照（尽力拦截外部并发改动；同项目保持单一写计划窗口）→ 改权威 `PLAN.md`（拆分时先写子再加父指针）→ 自底向上汇总祖先 → 任何派生字段变化均同步 `PROGRESS.md` → 回读核对并刷新快照。
 - **跨窗口恢复上下文**：`justplan-run` 开跑前在 `PROGRESS.md` 顶部记录 `- **执行上下文**：范围 ... | 终点 ... | 停靠 ...`，上下文压缩或换窗口后重读恢复，防止越界。
 - **冻结 ID 与废弃登记**：步骤 ID 永久稳定，绝不自动重编号；废弃/替换须先出「保留 / 替换 / 废弃」表（含受影响后代与子目录），写入 `## 已废弃步骤（编号永不复用）`，废弃子目录保留在磁盘并自动排除出孤立目录检测。
-- **里程碑归档**：仅当所有活跃顶层步骤全为 `[x]` 且用户确认后，将当前 `PLAN.md`、`PROGRESS.md`、活跃子目录及本轮已废弃子目录一并移入 `plans/archive/<里程碑>/` 并重映射外部相对路径。
+- **里程碑归档与本地清理**：仅当所有活跃顶层步骤全为 `[x]` 且用户确认后，将当前 `PLAN.md`、`PROGRESS.md`、活跃子目录及本轮已废弃子目录一并移入 `plans/archive/<里程碑>/` 并重映射外部相对路径；因 `/plans/` 默认由 Git 隔离，本地归档或经二次确认清场重启均不污染 Git 历史。
+- **卸载与项目退出**：`./install.sh uninstall` 仅移除 Skill 目录；若需同步清理项目内的入口规则与 `/plans/` 忽略块，可通过 `justplan-init` 或手工仅删除 `justplan:start` ~ `justplan:end` 受管块，保留用户原有内容。
 
 ### 2. `install.sh` 安全边界与选项速查
 | 动作 / 选项 / 环境变量 | 说明 |
