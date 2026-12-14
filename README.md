@@ -123,7 +123,7 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 - **存量接入与安全退出**：已有 `plans/` 的老项目或准备卸载时，可通过 `justplan-init` 独立接入、更新或仅移除本项目的受管块/条目（无受管块时直接无操作，绝不删除整个 `AGENTS.md` / `.gitignore`）。
 - **用 `/swarm` 集中火力执行单个 `[AI]` 叶节点**（多步或含 `[人工]` 步的容器编排建议用 `justplan-run`）：
   ```text
-  /swarm 请按 plans/ 中的 [AI] 叶节点 1.2.1 执行开发（先读 plans/PLAN.md、plans/PROGRESS.md 及 1.2.1 沿线全部祖先计划，核对目标状态与依赖；若 worker 使用独立 worktree/clone 无法直接读取被 Git 忽略的本地 plans/，请把目标步骤、祖先约束、依赖核验结果、验收标准与“禁止改动 plans/”作为只读快照写入每个 worker 简报，完成后返回可复核产物与验证证据）
+  /swarm 请按 plans/ 中的 [AI] 叶节点 1.2.1 执行开发（先读 plans/PLAN.md、plans/PROGRESS.md 及 1.2.1 沿线全部祖先计划，核对目标状态与依赖；无论共享工作区还是独立 worktree/clone，都必须把目标范围、祖先约束、验收标准与“禁止改动 plans/”写入每个 worker 简报；若 worker 使用独立副本无法读取被 Git 忽略的本地 plans/，额外附上状态与依赖核验的只读快照；完成后返回可复核产物与验证证据）
   ```
 - **核对与验收收尾**：外部执行完成后，运行 `用 justplan-check 核对 1.2.1` → 输出逐叶差异表，证据充分且经你确认后对齐 `[?]`（运行态或证据不足项保持原状）→ 逐项确认叶节点 `验收通过 1.2.1`（`[?] → [x]`）；待同一父阶段下全部子步 `[x]` 后，再做父级整体验收。
 
@@ -141,7 +141,7 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 - **跨窗口恢复上下文**：`justplan-run` 开跑前在 `PROGRESS.md` 顶部记录 `- **执行上下文**：范围 ... | 终点 ... | 停靠 ...`，上下文压缩或换窗口后重读恢复，防止越界。
 - **冻结 ID 与废弃登记**：步骤 ID 永久稳定，绝不自动重编号；废弃/替换须先出「保留 / 替换 / 废弃」表（含受影响后代与子目录），写入 `## 已废弃步骤（编号永不复用）`，废弃子目录保留在磁盘并自动排除出孤立目录检测。
 - **里程碑归档与本地清理**：仅当所有活跃顶层步骤全为 `[x]` 且用户确认后，将当前 `PLAN.md`、`PROGRESS.md`、活跃子目录及本轮已废弃子目录一并移入 `plans/archive/<里程碑>/` 并重映射外部相对路径；若已验证启用 `/plans/` 的 Git 忽略，本地归档或经二次确认清场重启均不会进入 Git 提交。
-- **卸载与项目退出**：`./install.sh uninstall` 仅移除 Skill 目录；若需同步清理项目内的入口规则与 `/plans/` 忽略块，可通过 `justplan-init` 或手工仅删除 `justplan:start` ~ `justplan:end` 受管块，保留用户原有内容。
+- **卸载与项目退出**：`./install.sh uninstall` 仅移除 Skill 目录；若需同步清理项目内的入口规则与 `/plans/` 忽略配置，优先通过 `justplan-init` 移除。若手工清理：对入口文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）与项目 `.gitignore` 仅删除 `justplan:start` ~ `justplan:end` 受管块并保留块外全部原有内容；对多子项目共享的本地 `info/exclude`，**仅删除当前项目对应的锚定条目**（保留同仓库其他子项目条目），仅当块内无任何剩余条目时才一并删除包装标记。
 
 ### 2. `install.sh` 安全边界与选项速查
 | 动作 / 选项 / 环境变量 | 说明 |
