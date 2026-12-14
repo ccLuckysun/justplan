@@ -116,6 +116,14 @@ JUSTPLAN_TARGET_DIR=/tmp/test-skills ./install.sh
 4. 先更新所属 `PLAN.md`，再同步祖先与 `PROGRESS.md`；无法同步时报告差异。
 ```
 
+### 4. 用 `/swarm` 或其他 AI 执行某一步（跨窗口自动读计划）
+- `justplan-init` 立项确认后，会默认在项目根目录安全创建/追加 `AGENTS.md`（若已有 `CLAUDE.md` / `GEMINI.md` 一并按 `<!-- justplan:start --> ... <!-- justplan:end -->` 标记块无损追加），让**未调用 `justplan-*` 的任意 AI 都会先读 `plans/` 再动工**，且不擅自改写计划状态。
+- 当你想用 `/swarm`、Codex、Claude Code 或 Cursor 集中火力高质量完成某一步（如 `1.2`）时，直接发：
+  ```text
+  /swarm 请按 plans/ 中的步骤 1.2 执行开发（先读 plans/PLAN.md、plans/PROGRESS.md 与 1.2 所属子计划，严格遵守全局约束与验收标准，不要改动 plans/ 目录）
+  ```
+- 执行完成后，切回一句 `用 justplan-check 核对 1.2 的完成情况`，只读取证并经你确认后写回 `[?]` → `验收通过 1.2`。
+
 ---
 
 ## 五、工程安全与维护参考
