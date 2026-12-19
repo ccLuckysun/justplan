@@ -1,70 +1,131 @@
-# justplan
+<h1 align="center">justplan</h1>
 
-用五个 Markdown 技能在项目里维护一份能跨窗口继续的计划。打开 `plans/PROGRESS.md` 就能看到整棵进度树。
-简单任务可以直接在根计划执行。遇到需要分工或分批交付的步骤，再按需往下拆。
+<p align="center">
+  动工前先定好计划，再按计划分派 AI 逐步执行与验收。<br />
+  先搭框架再按需拆分，看过成果再通过，过程不污染 Git。
+</p>
 
-## 从第一步开始
+<p align="center">
+  <a href="#安装">安装</a> ·
+  <a href="#它解决什么问题">为什么</a> ·
+  <a href="#怎么用">怎么用</a> ·
+  <a href="#五个入口">五个入口</a> ·
+  <a href="#参考">参考</a>
+</p>
 
-假设你要发布月报，可以这样和 Agent 协作。
+<p align="center">
+  <img src="assets/hero.png" alt="justplan 运行中：左侧是 plans/PROGRESS.md 进度树，右侧 Agent 停在人工步骤等待确认" width="100%" />
+</p>
 
-1. “用 justplan-init 规划月报发布。先整理数据源，报告由我审核，最后由我确认发布渠道。”
-2. 确认计划后说“用 justplan-run 执行 1”。看到数据源清单并核对后，回复“验收通过 1”。
-3. “用 justplan-phase 拆分 2，草稿交给我审阅。”确认子计划后说“用 justplan-run 执行 2”。
-4. 在人工步骤停下时审阅草稿。换窗口也可以说“用 justplan-run 继续，2.2 已操作完成，请核验”。
+上图是 `justplan` 跑到一半的样子。左边是一份纯 Markdown 的进度树，右边是 Agent——它停在 `2.2` 等你核对，因为这一步只有你能判断。
 
-不必依次调用五个技能。按眼前要做的事选择入口即可。
+---
 
-| 入口 | 适用场景 | 示例 |
-|---|---|---|
-| [justplan-init](skills/justplan-init/SKILL.md) | 澄清初始目标并拟步骤，查看总览、调整顶层、批量验收或归档 | 整理本轮待验收成果 |
-| [justplan-discuss](skills/justplan-discuss/SKILL.md) | 中途补充范围和验收条件，可接着拆分 | 讨论 2 的图表口径，确定后直接拆 |
-| [justplan-phase](skills/justplan-phase/SKILL.md) | 展开任意层的步骤或重拆子树，小问题当场问清 | 把 2.1 拆成制图和写稿 |
-| [justplan-run](skills/justplan-run/SKILL.md) | 执行、续跑，处理本轮或历史待验收叶的通过与打回 | 验收通过 2.1 |
-| [justplan-check](skills/justplan-check/SKILL.md) | 外部工作完成后只读取证，经确认再对齐计划 | 核对 2.1 的交付物 |
+## 安装
 
-## 安装与调用
+**方式一：一句话让 AI 帮你装。** 把下面这段复制给你的 Claude Code / Codex / Antigravity / Cursor：
 
-每个 `SKILL.md` 都可以单独读取。[安装器](install.sh) 只管理表中五个技能目录，需要 Python 3 和支持独占重命名的 macOS 或 Linux 环境。
-
-```bash
-# 在 justplan 仓库预演，再安装到所选宿主
-./install.sh --agent codex --dry-run
-./install.sh --agent codex
-
-# 安装到业务项目时，先进入该项目
-cd /path/to/your-project
-/path/to/justplan/install.sh --agent project
+```text
+帮我下载 https://github.com/ccLuckysun/justplan.git 到临时目录，并安装其中的 5 个 Skill 到你自己的技能目录（先用 ./install.sh --dry-run 预演确认无冲突，再正式安装并核验结果，最后清理临时目录）。
 ```
 
-| `--agent` | 目标目录 | 调用示例（以宿主实际加载为准） |
+**方式二：手动安装。**
+
+```bash
+git clone https://github.com/ccLuckysun/justplan.git
+cd justplan
+
+./install.sh --agent claude       # Claude Code
+./install.sh --agent codex        # Codex CLI
+./install.sh --agent antigravity  # Antigravity
+./install.sh --agent cursor       # Cursor
+./install.sh --agent agents       # 通用全局目录 ~/.agents/skills（默认）
+./install.sh --agent project      # 只装到当前项目 ./.agents/skills
+```
+
+先加 `--dry-run` 可以只预演不写入；去掉就正式安装，重复运行会更新已装的技能。运行 `install.sh` 需要 `python3`，以及支持独占重命名的 macOS 或 Linux。
+
+不想用脚本也行——5 个 `SKILL.md` 没有任何运行时依赖，直接把 `skills/justplan-*` 复制到宿主的技能目录即可。
+
+装好之后，对 Agent 说一句「用 justplan-init 为这个项目制定计划」就开始了。
+
+---
+
+## 它解决什么问题
+
+AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有没有做完。把一切都交给它，容易得到一堆跑得通但没人要的代码。
+
+justplan 的做法是把黑盒拆成**你能看懂、能打断、能验收的小步**：
+
+**先定框架，别一上来就抠细节。**
+不必一开始就纠结实现细节。开局只写清目标和几步大框架——这一步是 AI 做还是你做，做完什么算合格。范围没定死的先留作阶段，等真正要做时再展开。
+
+**太难就继续拆，拆到确定能做出来为止。**
+任意一层都能展开，深度不限。每一步都小到「确定能做出来」，Agent 才不会在一步里自由发挥。细则不塞进计划正文，而是按需单独沉淀到 `plans/specs/<ID>.md`，作为那一步的依据。
+
+**每一步都停下来给你看。**
+Agent 做完一步会标 `[?]` 并附上证据，你看过实际成果、说「验收通过」才会变成 `[x]`。不满意就只打回这一步定向返工，不用推倒重来。
+
+**换窗口、换额度都不丢进度。**
+进度全部落在 `plans/` 里的纯 Markdown 文件中。根 `plans/PLAN.md` 末尾有一行续跑队列记录执行到哪了；额度用完就停，恢复后或开个全新窗口，Agent 读回计划就能接着做。
+
+**计划留在本地，不进 Git。**
+`plans/` 默认通过 Git 的本地 `info/exclude` 隔离在仓库之外（不改 `.gitignore`，也不改 `AGENTS.md`）。执行过程不产生任何提交，每一轮达标验收后再由你干净地提交业务代码。
+
+<p align="center">
+  <img src="assets/git-isolation.png" alt="终端实录：plans/ 目录存在，但 git status 干净，git check-ignore 显示它被 .git/info/exclude 忽略" width="100%" />
+</p>
+
+---
+
+## 怎么用
+
+以「月报发布」为例，四句话跑通整个流程：
+
+| 你说 | 发生什么 |
+|---|---|
+| `用 justplan-init 规划月报发布。先整理数据源，报告由我审核，最后由我确认发布渠道。` | 先写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
+| `用 justplan-run 执行 1` | 根级 `[AI]` 叶直接跑完标 `[?]`，附上证据等你确认 |
+| `验收通过 1` | 你看过产物后它才标 `[x]` |
+| `用 justplan-phase 拆分 2，草稿交给我审阅` | 生成 `plans/02-报告发布/PLAN.md`，执行完 `2.1` 后停在 `[人工] 2.2` |
+
+遇到人工操作时 Agent 会停下来等你。回复「2.2 已操作完成，请核验」只触发核验，**不等于验收通过**——它核验完标 `[?]`，你看过说「验收通过 2.2」才会变 `[x]` 并继续 `2.3`。
+
+小项目通常只有 `plans/PLAN.md` 和 `plans/PROGRESS.md` 两个文件。复杂项目才按需长出子计划目录、`specs/`（已确认的细则）、`reviews/`（临时预览）和 `archive/`（归档）。
+
+---
+
+## 五个入口
+
+不必按顺序调用，按眼前要做的事选一个。简单任务通常只用到 `justplan-init` 和 `justplan-run`。
+
+| 入口 | 什么时候用 | 你可以直接这么说 |
 |---|---|---|
-| `agents`（默认） | `~/.agents/skills` | `用 justplan-run 执行 1` |
-| `codex` | `~/.codex/skills` | `$justplan-run 1` |
-| `claude` | `~/.claude/skills` | `/justplan-run 1` |
-| `antigravity` | `~/.gemini/config/skills` | `/justplan-run 1` |
-| `cursor` | `~/.cursor/skills` | `用 justplan-run 执行 1` |
-| `project` | 当前目录的 `.agents/skills` | `用 justplan-run 执行 1` |
+| [justplan-init](skills/justplan-init/SKILL.md) | 首次立项、看全局进度、调整顶层步骤、批量验收、归档里程碑 | `用 justplan-init 为这个项目制定计划` |
+| [justplan-discuss](skills/justplan-discuss/SKILL.md) | 中途给某一步补充范围、边界或验收口径 | `用 justplan-discuss 细化 2 的图表口径` |
+| [justplan-phase](skills/justplan-phase/SKILL.md) | 把任意层级的步骤展开为子计划，或返工重拆子树 | `用 justplan-phase 拆分 2.1` |
+| [justplan-run](skills/justplan-run/SKILL.md) | 执行或续跑某个叶、子树、区间；验收或打回 | `用 justplan-run 执行 2` · `验收通过 2.1` |
+| [justplan-check](skills/justplan-check/SKILL.md) | 外部 AI 或手工改完代码后，只读取证并对齐状态 | `用 justplan-check 核对 2.1 的交付物` |
 
-自定义路径用 `./install.sh --target /path/to/skills`。`--target` 与 `--agent` 互斥，均优先于 `JUSTPLAN_TARGET_DIR`。
-重复安装会更新受管技能。`--dry-run` 只预演，不创建目标目录。更多选项见 `./install.sh --help`。
+---
 
-## 读懂计划
+## 参考
 
-根 `plans/PLAN.md` 和每层子计划使用同一种写法。一个能单独执行、验收的步骤称为叶。
+<details>
+<summary><b>计划文件长什么样</b></summary>
 
-| 执行方 | 子计划指针 | 含义 |
-|---|---|---|
-| `[AI]` | 无 | AI 执行的叶 |
-| `[人工]` | 无 | 人工操作的叶，Agent 说明操作并暂停，完成后核验 |
-| 无 | `→ ./<NN-短名>/PLAN.md` | 容器，按文档顺序进入活动子树 |
-| 无 | 无 | 待展开阶段，默认 `[ ]`，执行到这里先停下 |
+<br />
 
-执行方和指针不能并存。把叶展开为容器时移除标签。需求链接不算子计划指针。
-有独立成果或人机交接才值得拆分，避免建一个只复述原目标的子步。
+节点语法在根计划和任意深度的子计划里完全一致：
 
-### 根计划与子计划
+- 叶子标 `[AI]`，AI 可直接执行；标 `[人工]`，说明操作后暂停等你，做完再核验。
+- 带 `→ ./<NN-短名>/PLAN.md` 的是容器，状态由子项自动汇总。
+- 既无执行方也无指针的是待展开阶段，执行前须先拆开或明确由谁做。
+- 执行方与子计划指针不能并存。
 
-下面是月报项目运行到一半时的 `plans/PLAN.md`。步骤 1 和 3 都是根级叶节点。
+叶节点有五态：`[ ]` 待办，`[~]` 进行中或暂停可续，`[?]` 证据充分待验收，`[x]` 已通过，`[!]` 受阻、失败或被打回。只有你明确验收通过，才能把叶标成 `[x]`。
+
+**根 `plans/PLAN.md`**
 
 ```markdown
 # 月报发布
@@ -80,7 +141,7 @@ cd /path/to/your-project
 > 续跑队列：2.1, 2.2, 2.3 ｜ 当前：2.2
 ```
 
-打开 `plans/02-报告发布/PLAN.md` 可以看到停在哪一步。
+**子计划 `plans/02-报告发布/PLAN.md`**
 
 ```markdown
 # 2 生成并审阅报告
@@ -94,15 +155,7 @@ cd /path/to/your-project
   - **依赖**：`2.1`、`2.2` 已验收
 ```
 
-- `产出可用` 要求前置项为 `[?]` 或 `[x]`，且实际产物就位。`已验收` 要求前置项为 `[x]`。祖先依赖同样生效。
-- `验证` 写简短证据，业务路径相对仓库根目录。`记录` 写现状、难点或下一步。返工时仍有效的证据可以和问题记录并存。
-- 每次拆分都检查阶段目标是否由叶完整覆盖。像 `2.3` 这样的整体验证，放到末尾单列一步，写清依赖。
-- 任意层都能继续展开，例如 `1` 下的 `1.2` 可再拆为 `1.2.1`、`1.2.2`。子目录序号取目标 ID 末段，补足两位。
-
-### 需求按需补充
-
-细则写在 `plans/specs/<ID>.md`，按完整 ID 命名，从所属计划相对链接。子步继承祖先要求，只补差异。
-只有 `## 已确认要求` 约束执行与验收。以下是 `plans/specs/2.md` 的示例。
+**按需细则 `plans/specs/2.md`**
 
 ```markdown
 ## 已确认要求
@@ -113,12 +166,9 @@ cd /path/to/your-project
 - 数据源以元为单位，见 `reports/sources.csv`，核查于 2026-12-15。
 ```
 
-`## 参考上下文` 只放事实，时效信息带来源和日期。`## 待确认` 只放会阻断执行的问题，解决后移除。
-简短的阻断点可直接放在步骤记录里。未来愿望单独讨论，不留空节或空文件。
+只有 `## 已确认要求` 约束执行与验收，子层继承祖先要求；`## 参考上下文` 和 `## 待确认` 有内容才写，不建空节空文件。
 
-## 进度与跨窗口恢复
-
-把 `plans/PROGRESS.md` 常驻在编辑器里，能一眼看到上例中的草稿已交付，人工审阅还没结束。
+**看板 `plans/PROGRESS.md`**
 
 ```markdown
 # 进度总览
@@ -135,67 +185,22 @@ cd /path/to/your-project
 - [ ] **3** `[人工]` 确认发布渠道
 ```
 
-- `当前` 列队列停靠点和所有 `[~]` 叶，去重并简述情况。`待验收` 列全部 `[?]` 叶，`受阻` 列全部 `[!]` 叶。省略空组。
-- 三组皆空时写 `- **状态**：待开始`，活动项全通过则写 `- **状态**：全部验收通过`。
-- 进度树按文档顺序深度优先展开全部活动项，每层缩进两空格。
-- 状态变更先写叶，只改汇总状态或队列有变化的祖先计划。
-- 任何 `PLAN.md` 新建或修改后，最后刷新总览。查看总览、确认方案前的讨论和拆分、只读取证都不改文件。
+`PROGRESS.md` 只供导航。执行前以根 `PLAN.md`、沿途祖先和目标所属计划为准。
 
-Agent 可以用总览定位，但执行前必须从根 `PLAN.md` 沿指针读到目标所属计划，核对沿途关联的需求、状态、记录和证据。
+</details>
 
-- 单叶靠自身 `[~]` 和记录续跑。子树、多步或同父正序连续区间（如 `2.1-2.3`）在首次业务操作前把有序叶 ID 写入根计划末尾。
-- `续跑队列` 的清单限定授权范围和终点。暂停时保留当前 ID，新增步骤不会自动加入。执行结束或取消就移除该行。
-- 换窗口先核对实际文件、`git status` 和已有产物，避免重复操作。找不到明确目标时先确认。发布、生产变更或破坏性操作另需明确批准。
+<details>
+<summary><b>与 /swarm、子 Agent 等外部执行器协作</b></summary>
 
-## 看过成果再验收
+<br />
 
-| 叶状态 | 含义 |
-|---|---|
-| `[ ]` | 尚未开始 |
-| `[~]` | 正在进行，或可沿原路径继续，包括等待人工操作 |
-| `[?]` | 已执行且证据充分，等待用户验收 |
-| `[x]` | 用户明确验收通过 |
-| `[!]` | 受阻、失败或被打回，需要修复、明确重试、决策或重拆 |
+`justplan-run` 管计划状态与门禁，`/swarm`、`/teamwork` 或异步子 Agent 管执行算力，两者互不冲突。
 
-请求验收或确认人工操作前，先展示对应范围的实际交付物、代码或文档链接、摘录、差异或可视页面。
-无法直接查看且审阅确有需要时，才在 `plans/reviews/<ID>/` 生成中间预览。正式产物留在业务目录，预览不影响进入 `[?]`。
+- 通过 `justplan-run` 派发时，主 Agent 先把目标叶写为 `[~]`，再附完整简报（唯一 ID、祖先约束、适用需求、依赖核验结果、验收标准、交付格式与停止条件），并要求所有 worker **只读整个 `plans/`**。
+- 独立 worktree / clone 看不到被本地忽略的 `plans/` 时，主 Agent 会附带只读计划与需求快照。
+- 外部或手工开发完成后，用 `justplan-check` 只读取证（不补做任务、不生成预览），确认差异表后才写回 `[?]`。对齐不等于验收通过。
 
-在月报示例中，“2.2 已操作完成”只触发核验。核验通过后，`2.2` 进入 `[?]`。
-看到成果后，用户可以说“验收通过 2.1 和 2.2”，再继续执行 `2.3`。若说“打回 2.1，第二张图单位有误”，则 `2.1` 改为 `[!]`。
-`justplan-run` 直接处理明确指定的当前和历史待验收叶，也可以在 `justplan-init` 中批量审阅。
-
-容器状态只看非空的活动子项，自底向上依次判断。
-
-1. 任一 `[!]` 则为 `[!]`。
-2. 全为 `[x]` 则为 `[x]`。
-3. 全为 `[ ]` 则为 `[ ]`。
-4. 其余均为 `[~]`，包括所有子项都在等待验收的情况。
-
-空子计划或断链属于结构错误。若子项全过后发现整体缺陷，经用户确认新增一条具体的 `[!]` 整改或验收叶，保留有效成果。
-重开或实质修改某步时，同时检查依赖它的叶和下游整体验证。旧证据失效的步骤经用户确认后才重开。
-
-## 重拆与归档
-
-同一里程碑内改序不换号，新增编号大于同层活动和废弃编号的最大值。
-重拆前说明哪些成果继续使用、哪些被替代，以及依赖与验收的变化。旧文件和子树原位保留。
-废弃父项即覆盖全部后代，整支退出活动树，只在所属计划末尾记一行。
-
-```markdown
-## 已废弃
-- ~~**2.4**~~ → `2.5`（原路径：`./04-旧方案/PLAN.md`）
-```
-
-活动顶层全部 `[x]` 且根无续跑队列时，可请 `justplan-init` 归档。用户确认目录名后，迁入尚不存在的 `plans/archive/<里程碑>/`。
-按原结构移动根计划、总览、活动和废弃子树、`specs/` 与 `reviews/`，移后检查内部链接。
-既有归档和业务产物留在原处。若明确要求永久删除，须列清路径并二次确认。
-
-## 与外部执行器协作
-
-`justplan-run` 派发任务前会写入 `[~]`，子 Agent 只处理获授权的那一个 AI 叶。
-每份简报都写清唯一 ID、目标、祖先约束、适用需求、依赖状态、验收条件、交付格式、只读范围和停止条件。
-独立 worktree 或 clone 看不到本地 `plans/` 时，附只读计划和需求快照。
-
-经常绕过 `justplan-run` 直接调用 `/swarm` 时，可以自行把下面这段放入 `AGENTS.md`。立项不会改动宿主入口文件。
+如果你经常绕过 `justplan-run` 直接调用裸 `/swarm`，可以把下面这段自选放进 `AGENTS.md`。`justplan-init` 本身不会改动宿主入口文件：
 
 ```markdown
 ## 直接调用外部执行器时
@@ -207,24 +212,58 @@ Agent 可以用总览定位，但执行前必须从根 `PLAN.md` 沿指针读到
 - 返回实际交付物、验证证据和未完成项。
 ```
 
-外部工作完成后，用 `justplan-check` 对照要求检查已有文件。检查期间不补做任务、不生成文件。
-无法核实的项保持不变。用户确认差异后才写回计划和总览，确认对齐不等于验收通过。
+</details>
 
-## Git 隔离与卸载
+<details>
+<summary><b>重拆、废弃、归档与 Git 隔离细则</b></summary>
 
-在 Git 工作树中，`justplan-init` 默认先写本地 `info/exclude` 并验证忽略生效，再创建计划文件。
-已有效忽略就沿用。仓库根用 `/plans/`，子项目用 `/<rel>/plans/`，保留同仓其他项目的条目。
-可要求跳过，或明确指定写项目 `.gitignore` 供团队共享。非 Git 目录不会初始化仓库。
+<br />
 
-忽略规则不取消追踪。发现已追踪文件会先列清单，明确确认后才运行 `git rm -r --cached -- plans/`，失败不加 `-f`。
-这只改变当前索引。切换到仍追踪计划的分支前，先备份本地计划。
+- **稳定编号与废弃**：同一里程碑内改序不换号，新增序号大于同层活动和废弃编号的最大值。重拆前说明保留或替代的成果及依赖验收变化；旧文件原位保留，废弃父项自动覆盖后代，在所属计划末尾记一行：
+  ```markdown
+  ## 已废弃
+  - ~~**2.4**~~ → `2.5`（原路径：`./04-旧方案/PLAN.md`）
+  ```
+- **预览文件**：请求人工验收前直接展示交付物、代码摘录、差异或可查看图页；仅当宿主无法直看且确需审阅时，才在 `plans/reviews/<ID>/` 生成中间预览（不影响进入 `[?]`）。
+- **里程碑归档**：活动顶层全 `[x]` 且根无续跑队列时，可让 `justplan-init` 按原结构移入尚不存在的 `plans/archive/<里程碑>/`（含根计划、总览、活动与废弃子树、`specs/`、`reviews/`），移后核验内部链接。既有归档与业务产物留在原处；永久删除须二次确认。
+- **Git 隔离**：在 Git 工作树中，`justplan-init` 默认先通过 `git rev-parse --path-format=absolute --git-path info/exclude` 定位真实本地排除文件并验证忽略生效（仓库根写 `/plans/`，子项目写 `/<rel>/plans/`，保留同仓其他项目条目），再创建计划文件。也可要求跳过，或明确指定写进项目 `.gitignore` 供团队共享。
+- **已追踪文件**：忽略规则不会自动取消追踪。若 `plans/` 已在索引中，会先列清单并警告；明确确认后才执行 `git rm -r --cached -- plans/`（失败不加 `-f`）。切到仍追踪 `plans/` 的旧分支前请先备份本地计划。
 
-```bash
-# 用与安装时相同的目标
-./install.sh --agent codex --uninstall --dry-run
-./install.sh --agent codex --uninstall
+</details>
+
+<details>
+<summary><b>安装选项与卸载</b></summary>
+
+<br />
+
+| `--agent` | 安装目录 |
+|---|---|
+| `agents`（默认） | `~/.agents/skills` |
+| `claude` | `~/.claude/skills` |
+| `codex` | `~/.codex/skills` |
+| `antigravity` | `~/.gemini/config/skills` |
+| `cursor` | `~/.cursor/skills` |
+| `project` | `./.agents/skills`（当前项目） |
+
+- 自定义目录用 `--target /path/to/skills`（与 `--agent` 互斥，优先级高于环境变量 `JUSTPLAN_TARGET_DIR`）。完整参数见 `./install.sh --help`。
+- 卸载：`./install.sh --agent codex --uninstall --dry-run` 先预览，确认后去掉 `--dry-run`。卸载只移除受管技能，默认跳过未托管的同名路径；`--force` 会在安装时覆盖、卸载时删除这些路径，请先核查内容。
+- 退出某个项目时，如曾写入旧版受管块，可手动清理 `# justplan:start` ~ `# justplan:end` 或 `<!-- justplan:start -->` ~ `<!-- justplan:end -->`（共享 `info/exclude` 中只删本项目条目，保留其他条目和块外内容）。
+
+</details>
+
+---
+
+## 仓库结构
+
+```text
+justplan/
+├── assets/                       # README 配图及 HTML 源文件
+├── skills/
+│   ├── justplan-init/SKILL.md    # 立项、总览、调整、批量验收与归档
+│   ├── justplan-discuss/SKILL.md # 中途需求澄清与细则沉淀
+│   ├── justplan-phase/SKILL.md   # 任意深度递归展开与重拆
+│   ├── justplan-run/SKILL.md     # 执行、停靠、跨窗口续跑与验收
+│   └── justplan-check/SKILL.md   # 外部开发只读取证与状态对齐
+├── install.sh                    # 跨宿主安装与卸载脚本
+└── README.md
 ```
-
-卸载只移除受管技能，默认跳过未托管的同名路径。`--force` 会在安装时覆盖、卸载时删除这些路径。
-退出项目时，可手动清理从 `# justplan:start` 或 `<!-- justplan:start -->` 到对应结束标记的旧块。
-共享忽略块中只删本项目条目，其他条目和块外内容保留。
