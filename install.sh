@@ -21,6 +21,7 @@ ACTION=""
 TARGET_DIR="${JUSTPLAN_TARGET_DIR:-${HOME}/.agents/skills}"
 TARGET_SET_BY_CLI=0
 AGENT_PRESET=""
+LANG_CODE="zh"
 FORCE=0
 DRY_RUN=0
 
@@ -62,6 +63,12 @@ Options:
   --target <dir>      Custom target skills directory (also supports --target=<dir>)
                       Mutually exclusive with --agent.
                       Precedence: --target / --agent > \$JUSTPLAN_TARGET_DIR > ~/.agents/skills
+  --lang <zh|en>      Language of the skills to install (also supports --lang=<zh|en>):
+                        zh -> skills/     (default, Chinese)
+                        en -> skills-en/  (English)
+                      Switching languages updates managed skills in place; existing plans/
+                      markers are not migrated (finish active milestones or migrate first).
+                      uninstall removes managed skills regardless of language.
   --force             On install: overwrite existing unmanaged directories
                       On uninstall: ALSO delete unmanaged whitelisted directories
   --dry-run           Run pre-flight checks and preview actions without modifying files
@@ -209,10 +216,57 @@ canonicalize_path() {
   printf '%s\n' "${current}"
 }
 
+# Two paths overlap if either is a lexical prefix of the other, OR if they (or any
+# existing ancestor on either side) are the same filesystem object. The identity
+# walk catches case-insensitive aliases (e.g. ../JUSTPLAN/skills-en on macOS) and
+# symlinked ancestors that pure string comparison misses.
 paths_overlap() {
   local a="$1"
   local b="$2"
-  [[ "${a}" == "${b}" || "${a}" == "${b}/"* || "${b}" == "${a}/"* ]]
+  local cur
+
+  if [[ "${a}" == "${b}" || "${a}" == "${b}/"* || "${b}" == "${a}/"* ]]; then
+    return 0
+  fi
+
+  # Walk a's existing ancestors upward; never test '/' against anything.
+  cur="${a}"
+  while [[ -n "${cur}" && "${cur}" != "/" ]]; do
+    if [[ "${cur}" -ef "${b}" ]]; then
+      return 0
+    fi
+    cur="${cur%/*}"
+    if [[ -z "${cur}" ]]; then
+      cur="/"
+    fi
+  done
+
+  # Same walk from b toward a.
+  cur="${b}"
+  while [[ -n "${cur}" && "${cur}" != "/" ]]; do
+    if [[ "${cur}" -ef "${a}" ]]; then
+      return 0
+    fi
+    cur="${cur%/*}"
+    if [[ -z "${cur}" ]]; then
+      cur="/"
+    fi
+  done
+
+  return 1
+}
+
+# True if "$1" overlaps any source root: the repository itself and BOTH language
+# skill trees, regardless of the selected --lang.
+overlaps_source_roots() {
+  local path="$1"
+  local root
+  for root in "${SCRIPT_DIR}" "${ZH_SKILLS_DIR}" "${EN_SKILLS_DIR}" "${SOURCE_SKILLS_DIR}"; do
+    if paths_overlap "${path}" "${root}"; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 # Lightweight ownership convention check (not cryptographic provenance):
@@ -245,6 +299,7 @@ write_marker() {
 package=${PACKAGE_NAME}
 skill=${skill}
 source_dir=${SCRIPT_DIR}
+lang=${LANG_CODE}
 run_id=${RUN_ID}
 EOF
 }
@@ -346,7 +401,7 @@ check_target_safety() {
     exit 1
   fi
 
-  if paths_overlap "${TARGET_DIR}" "${SCRIPT_DIR}" || paths_overlap "${TARGET_DIR}" "${SOURCE_SKILLS_DIR}"; then
+  if overlaps_source_roots "${TARGET_DIR}"; then
     echo "Error: target directory overlaps source repository; refusing to proceed:" >&2
     echo "  target: ${TARGET_DIR}" >&2
     echo "  source: ${SCRIPT_DIR}" >&2
@@ -358,9 +413,7 @@ check_target_safety() {
       echo "Error: failed to resolve candidate destination '${TARGET_DIR}/${skill}'." >&2
       exit 1
     }
-    if [[ "${canon_dst}" == "/" ]] \
-      || paths_overlap "${canon_dst}" "${SCRIPT_DIR}" \
-      || paths_overlap "${canon_dst}" "${SOURCE_SKILLS_DIR}"; then
+    if [[ "${canon_dst}" == "/" ]] || overlaps_source_roots "${canon_dst}"; then
       echo "Error: destination '${TARGET_DIR}/${skill}' (resolves to '${canon_dst}') overlaps source repository or root; refusing to proceed." >&2
       exit 1
     fi
@@ -562,6 +615,31 @@ while [[ $# -gt 0 ]]; do
         TARGET_SET_BY_CLI=1
       fi
       ;;
+    --lang|--lang=*)
+      option="${1%%=*}"
+      if [[ "$1" == *=* ]]; then
+        option_value="${1#*=}"
+        shift
+      else
+        if [[ $# -lt 2 ]]; then
+          echo "Error: ${option} requires a value." >&2
+          exit 1
+        fi
+        option_value="$2"
+        shift 2
+      fi
+      if is_flag_like_target "${option_value}"; then
+        echo "Error: ${option} requires a valid value (not missing, empty, or a flag)." >&2
+        exit 1
+      fi
+      case "${option_value}" in
+        zh|en) LANG_CODE="${option_value}" ;;
+        *)
+          echo "Error: unsupported --lang value '${option_value}'; expected 'zh' or 'en'." >&2
+          exit 1
+          ;;
+      esac
+      ;;
     --force)
       FORCE=1
       shift
@@ -594,7 +672,20 @@ SCRIPT_DIR="$(canonicalize_path "${RAW_SCRIPT_DIR}")" || {
   echo "Error: failed to canonicalize script directory '${RAW_SCRIPT_DIR}'." >&2
   exit 1
 }
-SOURCE_SKILLS_DIR="$(canonicalize_path "${SCRIPT_DIR}/skills")" || {
+case "${LANG_CODE}" in
+  en) SOURCE_SKILLS_SUBDIR="skills-en" ;;
+  *)  SOURCE_SKILLS_SUBDIR="skills" ;;
+esac
+# Both language trees are protected source roots, whichever one --lang selects.
+ZH_SKILLS_DIR="$(canonicalize_path "${SCRIPT_DIR}/skills")" || {
+  echo "Error: failed to canonicalize Chinese skills directory." >&2
+  exit 1
+}
+EN_SKILLS_DIR="$(canonicalize_path "${SCRIPT_DIR}/skills-en")" || {
+  echo "Error: failed to canonicalize English skills directory." >&2
+  exit 1
+}
+SOURCE_SKILLS_DIR="$(canonicalize_path "${SCRIPT_DIR}/${SOURCE_SKILLS_SUBDIR}")" || {
   echo "Error: failed to canonicalize source skills directory." >&2
   exit 1
 }
@@ -663,7 +754,7 @@ do_install() {
   if [[ ${DRY_RUN} -eq 1 ]]; then
     scan_install_conflicts
 
-    echo "[dry-run] Target directory: ${TARGET_DIR}"
+    echo "[dry-run] Target directory: ${TARGET_DIR} (lang: ${LANG_CODE})"
     for skill in "${SKILLS[@]}"; do
       dst="${TARGET_DIR}/${skill}"
       if ! path_exists "${dst}"; then
@@ -757,12 +848,21 @@ do_install() {
     echo "${dst}"
   done
   echo "Done: installed 5 justplan skills into ${TARGET_DIR}."
-  case "${AGENT_PRESET}" in
-    codex) echo "Verify: open Codex CLI and run '/skills' or type '\$justplan-init 为这个项目制定计划'." ;;
-    claude|antigravity) echo "Verify: open ${AGENT_PRESET} in your project and type '/justplan-init 为这个项目制定计划'." ;;
-    cursor|project) echo "Verify: open your project in the selected agent and prompt '使用 justplan-init 为这个项目制定计划'." ;;
-    *) echo "First prompt: '/justplan-init 为这个项目制定计划' (or '\$justplan-init ...' in Codex / '使用 justplan-init ...' in any agent)." ;;
-  esac
+  if [[ "${LANG_CODE}" == "en" ]]; then
+    case "${AGENT_PRESET}" in
+      codex) echo "Verify: open Codex CLI and run '/skills' or type '\$justplan-init Plan this project'." ;;
+      claude|antigravity) echo "Verify: open ${AGENT_PRESET} in your project and type '/justplan-init Plan this project'." ;;
+      cursor|project) echo "Verify: open your project in the selected agent and prompt 'Use justplan-init to plan this project'." ;;
+      *) echo "First prompt: '/justplan-init Plan this project' (or '\$justplan-init ...' in Codex / 'Use justplan-init ...' in any agent)." ;;
+    esac
+  else
+    case "${AGENT_PRESET}" in
+      codex) echo "Verify: open Codex CLI and run '/skills' or type '\$justplan-init 为这个项目制定计划'." ;;
+      claude|antigravity) echo "Verify: open ${AGENT_PRESET} in your project and type '/justplan-init 为这个项目制定计划'." ;;
+      cursor|project) echo "Verify: open your project in the selected agent and prompt '使用 justplan-init 为这个项目制定计划'." ;;
+      *) echo "First prompt: '/justplan-init 为这个项目制定计划' (or '\$justplan-init ...' in Codex / '使用 justplan-init ...' in any agent)." ;;
+    esac
+  fi
 }
 
 do_uninstall() {

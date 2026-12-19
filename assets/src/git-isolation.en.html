@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>justplan — plans/ stays out of Git</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 1280px; height: 468px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1280px; height: 468px;
+    padding: 46px 150px;
+    background:
+      radial-gradient(760px 460px at 6% 0%, #DDE5FB 0%, rgba(221,229,251,0) 70%),
+      radial-gradient(720px 460px at 98% 100%, #D8F0E4 0%, rgba(216,240,228,0) 70%),
+      linear-gradient(180deg, #F6F8FC 0%, #EDEFF6 100%);
+  }
+
+  .win {
+    height: 100%;
+    display: flex; flex-direction: column;
+    border-radius: 14px;
+    background: #0D1117;
+    box-shadow:
+      0 0 0 1px rgba(13,17,23,.12),
+      0 30px 66px -20px rgba(22,32,66,.34),
+      0 8px 20px rgba(22,32,66,.08);
+    overflow: hidden;
+  }
+
+  .titlebar {
+    height: 44px; flex: none;
+    display: flex; align-items: center;
+    padding: 0 18px;
+    background: #161B22;
+    border-bottom: 1px solid #21262D;
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .title {
+    flex: 1; text-align: center; margin-right: 52px;
+    font-size: 13px; color: #7D8590;
+  }
+
+  .term {
+    flex: 1;
+    padding: 20px 26px;
+    font: 15px/27px ui-monospace, "SF Mono", Menlo, monospace;
+    color: #C9D1D9;
+  }
+  .term > div { height: 27px; white-space: pre; tab-size: 8; }
+  .term > div.blank { height: 14px; }
+  .cmd .p { color: #3FB950; }
+  .cmd .d { color: #58A6FF; }
+  .out { color: #8B949E; }
+  .out .hit { color: #E3B341; }
+  .out .rule { color: #C9D1D9; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="win">
+    <div class="titlebar">
+      <div class="lights">
+        <i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>
+      </div>
+      <div class="title">monthly-report — zsh</div>
+    </div>
+
+    <div class="term">
+<div class="cmd"><span class="p">~/monthly-report</span> <span class="d">$</span> ls plans</div>
+<div class="out">02-report-release  PLAN.md  PROGRESS.md  specs</div>
+<div class="blank">&nbsp;</div>
+<div class="cmd"><span class="p">~/monthly-report</span> <span class="d">$</span> git status</div>
+<div class="out">On branch main</div>
+<div class="out">nothing to commit, working tree clean</div>
+<div class="blank">&nbsp;</div>
+<div class="cmd"><span class="p">~/monthly-report</span> <span class="d">$</span> git check-ignore -v -- plans/</div>
+<div class="out">.git/info/exclude:8:<span class="rule">/plans/</span>	plans/</div>
+<div class="blank">&nbsp;</div>
+<div class="cmd"><span class="p">~/monthly-report</span> <span class="d">$</span> git log --oneline -1</div>
+<div class="out"><span class="hit">85c1f9a</span> Release December monthly report</div>
+</div>
+  </div>
+</div>
+</body>
+</html>
