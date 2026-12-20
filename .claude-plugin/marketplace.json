@@ -1,0 +1,42 @@
+{
+  "name": "justplan",
+  "owner": {
+    "name": "ccLuckysun"
+  },
+  "metadata": {
+    "description": "justplan — Plan-first, step-by-step AI development skills (Chinese & English editions).",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "justplan",
+      "description": "动工前先定好计划，按小步分派 AI 执行并逐项人工验收，进度留本地不污染 Git（5 个中文版 SKILL.md）。",
+      "source": "./",
+      "category": "productivity",
+      "tags": [
+        "planning",
+        "workflow",
+        "zh"
+      ]
+    },
+    {
+      "name": "justplan-en",
+      "description": "Settle the plan before work starts, give AI small steps to execute, review and accept each result, and keep process files out of Git (5 English SKILL.md skills).",
+      "source": "./skills-en",
+      "strict": false,
+      "skills": [
+        "./justplan-init",
+        "./justplan-discuss",
+        "./justplan-phase",
+        "./justplan-run",
+        "./justplan-check"
+      ],
+      "category": "productivity",
+      "tags": [
+        "planning",
+        "workflow",
+        "en"
+      ]
+    }
+  ]
+}

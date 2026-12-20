@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> | English
+  <a href="README.md">中文</a> | English · <a href="LICENSE">MIT License</a>
 </p>
 
 <p align="center">
@@ -33,7 +33,16 @@ The image above is `justplan` halfway through a run. On the left is a progress t
 Download https://github.com/ccLuckysun/justplan.git to a temp directory and install its 5 Skills in English into your own skills directory (run ./install.sh --lang en --dry-run first to confirm there are no conflicts, then install for real, verify the result, and clean up the temp directory).
 ```
 
-**Option 2: install manually.**
+**Option 2: install via Claude Code Plugin Marketplace.**
+
+```bash
+# One-step install on Claude Code 2.1.275+ (older versions: /plugin marketplace add ccLuckysun/justplan first)
+/plugin install justplan-en --marketplace ccLuckysun/justplan
+```
+
+*(Note: `npx skills add ccLuckysun/justplan` installs the default Chinese edition from `skills/`.)*
+
+**Option 3: install manually.**
 
 ```bash
 git clone https://github.com/ccLuckysun/justplan.git
@@ -273,6 +282,7 @@ If you often bypass `justplan-run` and call bare `/swarm` directly, you can opti
 
 ```text
 justplan/
+├── .claude-plugin/                    # Claude Code plugin & marketplace manifests (plugin.json, marketplace.json, icon.png)
 ├── assets/                            # README images and their HTML sources
 │   ├── hero.png / hero.en.png
 │   ├── git-isolation.png / git-isolation.en.png
@@ -290,6 +300,7 @@ justplan/
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── install.sh                         # cross-host install and uninstall script (--lang zh|en)
+├── LICENSE                            # MIT License
 ├── README.md                          # Chinese
 └── README.en.md                       # English
 ```

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  中文 | <a href="README.en.md">English</a>
+  中文 | <a href="README.en.md">English</a> · <a href="LICENSE">MIT License</a>
 </p>
 
 <p align="center">
@@ -33,7 +33,17 @@
 帮我下载 https://github.com/ccLuckysun/justplan.git 到临时目录，并安装其中的 5 个中文版 Skill 到你自己的技能目录（先用 ./install.sh --lang zh --dry-run 预演确认无冲突，再正式安装并核验结果，最后清理临时目录）。
 ```
 
-**方式二：手动安装。**
+**方式二：命令行快速安装（Claude Code 插件市场 / skills.sh）。**
+
+```bash
+# Claude Code 插件市场（推荐，2.1.275+ 支持一步安装；旧版先执行 /plugin marketplace add ccLuckysun/justplan）
+/plugin install justplan --marketplace ccLuckysun/justplan
+
+# 或通过 skills CLI 安装（默认装 skills/ 下的中文版）
+npx skills add ccLuckysun/justplan
+```
+
+**方式三：手动安装。**
 
 ```bash
 git clone https://github.com/ccLuckysun/justplan.git
@@ -273,6 +283,7 @@ Agent 做完一步会标 `[?]` 并附上证据，你看过实际成果、说「�
 
 ```text
 justplan/
+├── .claude-plugin/               # Claude Code 插件与市场清单（plugin.json、marketplace.json、icon.png）
 ├── assets/                       # README 配图及 HTML 源文件
 │   ├── hero.png / hero.en.png
 │   ├── git-isolation.png / git-isolation.en.png
@@ -290,6 +301,7 @@ justplan/
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── install.sh                    # 跨宿主安装与卸载脚本（--lang zh|en）
+├── LICENSE                       # MIT License
 ├── README.md                     # 中文
 └── README.en.md                  # English
 ```
