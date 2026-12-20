@@ -127,7 +127,7 @@ This is a high-level boundary comparison. Exact behavior depends on the host ver
   <img src="./assets/orca-bot-demo.en.gif" alt="Orca Bot coordinator demo, with the live progress tree on the left and Codex dispatch, evidence, and acceptance on the right" width="100%" />
 </p>
 
-<p align="center"><em>Five scenes: 1/5 Read the plan, lock the queue → 2/5 Return `[?]` evidence and wait for acceptance → 3/5 Accept `[x]` and auto-dispatch 1.2 → 4/5 Close the independent review loop for 1.2 → 5/5 Dock gracefully at `[Human]`.</em></p>
+<p align="center"><em>Five scenes: 1/5 Read the plan, lock the queue → 2/5 Return <code>[?]</code> evidence and wait for acceptance → 3/5 Accept <code>[x]</code> and auto-dispatch 1.2 → 4/5 Close the independent review loop for 1.2 → 5/5 Dock gracefully at <code>[Human]</code>.</em></p>
 
 ### Who it is not for
 
