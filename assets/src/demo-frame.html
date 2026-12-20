@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1100, initial-scale=1">
+<title>justplan · terminal demo</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 1100px; height: 620px; margin: 0; overflow: hidden; }
+  body {
+    color: #e6edf3;
+    background: #0b1017;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1100px; height: 620px; padding: 22px;
+    background:
+      radial-gradient(580px 320px at 0% 0%, rgba(56, 139, 253, .25), transparent 70%),
+      radial-gradient(480px 300px at 100% 100%, rgba(63, 185, 80, .18), transparent 70%),
+      linear-gradient(145deg, #101721, #0b1017 60%, #0d151b);
+  }
+  .window {
+    width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
+    background: #0d1117; box-shadow: 0 24px 60px rgba(0,0,0,.42), inset 0 0 0 1px #2a3441;
+  }
+  .titlebar {
+    height: 55px; display: grid; grid-template-columns: 180px 1fr 180px; align-items: center;
+    padding: 0 20px; color: #8b949e; background: #161b22; border-bottom: 1px solid #21262d;
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; }
+  .title { justify-self: center; color: #c9d1d9; font-size: 14px; font-weight: 600; letter-spacing: .2px; }
+  .scene { justify-self: end; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .terminal { position: relative; height: calc(100% - 55px); padding: 31px 38px 28px; font: 22px/1.56 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .terminal::before { content: ""; position: absolute; left: 38px; right: 38px; top: 20px; height: 1px; background: #21262d; }
+  .brandline { margin-bottom: 17px; color: #79c0ff; font-size: 17px; letter-spacing: .18px; }
+  .brandline b { color: #f0f6fc; font-weight: 700; }
+  .prompt { min-height: 36px; white-space: pre; }
+  .prompt .path { color: #56d364; }
+  .prompt .symbol { color: #79c0ff; }
+  .prompt .command { color: #f0f6fc; }
+  .prompt .cursor { display: inline-block; width: 12px; height: 26px; margin-left: 3px; vertical-align: -3px; background: #e6edf3; }
+  .prompt .cursor.off { visibility: hidden; }
+  .lines { margin-top: 15px; }
+  .line { min-height: 34px; white-space: pre; }
+  .muted { color: #8b949e; }
+  .dim { color: #6e7681; }
+  .blue { color: #79c0ff; }
+  .green { color: #56d364; }
+  .lime { color: #7ee787; }
+  .yellow { color: #e3b341; }
+  .red { color: #ff7b72; }
+  .purple { color: #d2a8ff; }
+  .strong { color: #f0f6fc; font-weight: 650; }
+  .chip { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 5px; font: 15px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; vertical-align: 2px; }
+  .status { position: absolute; bottom: 25px; left: 38px; right: 38px; display: flex; align-items: center; justify-content: space-between; color: #6e7681; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .status .live { color: #56d364; }
+  .status .live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #56d364; box-shadow: 0 0 10px #56d364; }
+  .bar { display: inline-flex; gap: 5px; }
+  .bar i { display: block; width: 22px; height: 4px; border-radius: 4px; background: #30363d; }
+  .bar i.on { background: #56d364; }
+</style>
+</head>
+<body>
+<main class="canvas"><section class="window">
+  <header class="titlebar">
+    <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div class="title">justplan demo — zsh</div>
+    <div class="scene" id="sceneLabel">scene 1 / 5</div>
+  </header>
+  <div class="terminal">
+    <div class="brandline"><b>justplan</b> <span>· plan first, execute with evidence</span></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="lines" class="lines"></div>
+    <div class="status"><span class="live">session live</span><span class="bar" id="bar"></span><span>plans/ stays isolated · progress persists</span></div>
+  </div>
+</section></main>
+<script>
+  const scenes = [
+    {
+      command: 'npx skills add ccLuckysun/justplan',
+      path: '~/quick-demo',
+      lines: [
+        ['green', '✓ Added ccLuckysun/justplan'],
+        ['muted', '  justplan-init   justplan-run   justplan-phase   justplan-check'],
+        ['strong', '  Ready to plan, run, and verify one step at a time.']
+      ]
+    },
+    {
+      command: 'Use justplan-init to plan this task',
+      path: '~/quick-demo',
+      lines: [
+        ['blue', '# plans/PLAN.md'],
+        ['strong', 'Progress tree'],
+        ['muted', '[ ] 1  Discover the goal'],
+        ['muted', '[ ] 2  Build the sample'],
+        ['muted', '[ ] 3  Verify the result'],
+        ['dim', 'queue: 1.1 → 1.2 → 1.3']
+      ]
+    },
+    {
+      command: 'Use justplan-run to run step 1.1',
+      path: '~/quick-demo',
+      lines: [
+        ['green', '✓ Step 1.1 executed'],
+        ['muted', '  evidence: printf "hello from quick-demo"'],
+        ['muted', '  observed: hello from quick-demo'],
+        ['yellow', '[?] 1.1 Create the sample output'],
+        ['dim', '  paused · human approval required · no auto-checkmark']
+      ]
+    },
+    {
+      command: 'Approve 1.1',
+      path: '~/quick-demo',
+      lines: [
+        ['green', '✓ Approval recorded for 1.1'],
+        ['lime', '[x] 1.1 Create the sample output'],
+        ['blue', '续跑队列  1.2 → 1.3   (progress restored across windows)'],
+        ['muted', '[ ] 1.2 Run the check'],
+        ['muted', '[ ] 1.3 Review the evidence']
+      ]
+    },
+    {
+      command: 'git status',
+      path: '~/quick-demo',
+      lines: [
+        ['strong', 'On branch main'],
+        ['green', 'nothing to commit, working tree clean'],
+        ['muted', 'plans/ is isolated by .git/info/exclude'],
+        ['dim', '✓ zero source-tree pollution']
+      ]
+    }
+  ];
+
+  const frame = Math.max(0, Number(new URLSearchParams(location.search).get('f') || 0));
+  const sceneIndex = Math.min(scenes.length - 1, Math.floor(frame / 12));
+  const local = frame % 12;
+  const scene = scenes[sceneIndex];
+  const typed = local < 2 ? scene.command.slice(0, Math.floor(scene.command.length * local / 2)) : scene.command;
+  const promptSymbol = sceneIndex === 1 || sceneIndex === 2 || sceneIndex === 3 ? '&gt;' : '$';
+  document.getElementById('sceneLabel').textContent = `scene ${sceneIndex + 1} / 5`;
+  document.getElementById('prompt').innerHTML = `<span class="path">${scene.path}</span> <span class="symbol">${promptSymbol}</span> <span class="command">${typed}</span><span class="cursor ${local % 2 ? '' : 'off'}"></span>`;
+  const visibleCount = local < 3 ? 0 : Math.min(scene.lines.length, 1 + Math.floor((local - 3) / 2));
+  const lines = document.getElementById('lines');
+  scene.lines.slice(0, visibleCount).forEach(([kind, value]) => {
+    const div = document.createElement('div');
+    div.className = `line ${kind}`;
+    div.textContent = value;
+    lines.appendChild(div);
+  });
+  const bar = document.getElementById('bar');
+  for (let i = 0; i < scenes.length; i++) {
+    const item = document.createElement('i');
+    if (i <= sceneIndex) item.className = 'on';
+    bar.appendChild(item);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>justplan · social preview</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
+  body {
+    background: #0b1017;
+    color: #f0f6fc;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative;
+    width: 1280px; height: 640px;
+    padding: 28px 34px 24px;
+    overflow: hidden;
+    background:
+      radial-gradient(680px 420px at 6% -6%, rgba(54, 104, 211, .30), transparent 68%),
+      radial-gradient(600px 410px at 100% 104%, rgba(28, 162, 110, .24), transparent 72%),
+      linear-gradient(145deg, #101721 0%, #0b1017 58%, #0d151b 100%);
+  }
+  .glow {
+    position: absolute; width: 360px; height: 360px; right: 90px; top: -210px;
+    border: 1px solid rgba(121, 192, 255, .13); border-radius: 50%;
+    box-shadow: 0 0 0 44px rgba(121, 192, 255, .03), 0 0 0 92px rgba(121, 192, 255, .022);
+    pointer-events: none;
+  }
+  .frame {
+    position: relative; width: 100%; height: 100%;
+    padding: 23px 26px 19px;
+    border: 1px solid rgba(139, 148, 158, .25); border-radius: 20px;
+    background: rgba(13, 17, 23, .78);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .30), inset 0 1px rgba(255,255,255,.04);
+  }
+  .header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    height: 104px;
+  }
+  .brand { display: flex; align-items: flex-start; gap: 16px; }
+  .mark {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-top: 2px;
+    border-radius: 14px; color: #0d1117; background: linear-gradient(135deg, #79c0ff, #56d364);
+    box-shadow: 0 7px 24px rgba(63, 185, 80, .20); font: 800 24px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  h1 { margin: -4px 0 3px; font: 750 52px/.98 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -2.2px; }
+  .tagline { color: #c9d1d9; font-size: 16px; font-weight: 520; letter-spacing: .05px; }
+  .cn { margin-top: 6px; color: #79c0ff; font-size: 13px; letter-spacing: .2px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; padding: 8px 12px;
+    border-radius: 999px; color: #a5d6ff; background: rgba(56, 139, 253, .12);
+    box-shadow: inset 0 0 0 1px rgba(56, 139, 253, .28); font: 650 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: .7px; text-transform: uppercase;
+  }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #56d364; box-shadow: 0 0 10px #56d364; }
+  .comparison { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; height: 354px; }
+  .card {
+    position: relative; min-width: 0; overflow: hidden; padding: 17px 19px 15px; border-radius: 14px;
+    background: rgba(17, 24, 32, .88); box-shadow: inset 0 0 0 1px #293241, 0 10px 28px rgba(0,0,0,.18);
+  }
+  .card.raw { box-shadow: inset 0 0 0 1px rgba(248,81,73,.28), 0 10px 28px rgba(0,0,0,.18); }
+  .card.plan { box-shadow: inset 0 0 0 1px rgba(63,185,80,.32), 0 10px 28px rgba(0,0,0,.18); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #27313d; }
+  .card-head strong { font-size: 15px; letter-spacing: .1px; }
+  .count { color: #8b949e; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .raw .card-head strong { color: #ff7b72; }
+  .plan .card-head strong { color: #7ee787; }
+  .raw-copy { margin: 15px 0 10px; color: #ffaaa5; font-size: 22px; font-weight: 680; letter-spacing: -.45px; }
+  .code { padding: 8px 11px; border-radius: 8px; background: #0d1117; color: #8b949e; font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .code div { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .code .hot { color: #ff7b72; }
+  .code .blue { color: #a5d6ff; }
+  .raw-note { position: absolute; left: 19px; bottom: 16px; color: #8b949e; font-size: 12px; }
+  .raw-note b { color: #ff7b72; font-weight: 650; }
+  .plan-title { margin: 14px 0 9px; color: #7ee787; font-size: 21px; font-weight: 700; letter-spacing: -.35px; }
+  .tree { padding: 7px 11px 8px; border-radius: 8px; background: #0d1117; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tree .muted { color: #6e7681; }
+  .tree .phase { color: #f0f6fc; font-weight: 650; }
+  .tree .done { color: #56d364; }
+  .tree .gate { color: #79c0ff; }
+  .tree .wait { color: #e3b341; }
+  .tree .evidence { color: #a5d6ff; }
+  .tree .label { color: #d2a8ff; }
+  .plan-note { position: absolute; left: 19px; bottom: 16px; color: #8b949e; font-size: 12px; }
+  .plan-note b { color: #7ee787; font-weight: 650; }
+  .arrow {
+    position: absolute; z-index: 3; top: 146px; left: calc(50% - 23px); width: 46px; height: 46px;
+    display: grid; place-items: center; border-radius: 50%; color: #0d1117; background: #e6edf3;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35); font: 750 24px/1 Arial, sans-serif;
+  }
+  .footer { height: 75px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+  .footer-copy { color: #8b949e; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .footer-copy b { color: #e6edf3; font-weight: 650; }
+  .supports { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .pill { padding: 7px 9px; border: 1px solid rgba(139,148,158,.30); border-radius: 999px; color: #c9d1d9; background: rgba(22,27,34,.72); font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="glow"></div>
+    <section class="frame">
+      <header class="header">
+        <div class="brand">
+          <div class="mark">jp</div>
+          <div>
+            <h1>justplan</h1>
+            <div class="tagline">Plan first. Execute step by step. Verify with evidence.</div>
+            <div class="cn">先定计划 · 逐步执行 · 逐项验收</div>
+          </div>
+        </div>
+        <div class="eyebrow"><i></i> evidence-driven execution</div>
+      </header>
+
+      <section class="comparison" aria-label="planning comparison">
+        <article class="card raw">
+          <div class="card-head"><strong>Without a plan</strong><span class="count">487-line wall of text</span></div>
+          <div class="raw-copy">Too much detail.<br>Nothing to verify.</div>
+          <div class="code">
+            <div class="hot"># migration-plan.md</div>
+            <div>## 1. Baseline scan &amp; dependency inventory</div>
+            <div>- Read internal/config/env_loader.go</div>
+            <div>- Align REDIS_POOL_MAX_IDLE...</div>
+            <div class="blue">## 2. Shared-state refactor</div>
+            <div>- Replace sync.Map with RedisLocker</div>
+            <div>- Update handler, repository &amp; service...</div>
+            <div class="hot">... 420+ more lines</div>
+          </div>
+          <div class="raw-note"><b>✗</b> no status · no handoff · no gate</div>
+        </article>
+
+        <article class="card plan">
+          <div class="card-head"><strong>With justplan</strong><span class="count">3 phases · 9 steps</span></div>
+          <div class="plan-title">A tree you can run and review</div>
+          <div class="tree">
+            <div><span class="done">[x]</span> <span class="phase">1</span> foundation</div>
+            <div>&nbsp; ├─ <span class="done">[x]</span> 1.1 scaffold <span class="label">[AI]</span></div>
+            <div>&nbsp; └─ <span class="done">[x]</span> 1.2 smoke test <span class="label">[机检验收]</span></div>
+            <div><span class="wait">[~]</span> <span class="phase">2</span> build &amp; verify</div>
+            <div>&nbsp; ├─ <span class="evidence">[?]</span> 2.1 run step <span class="label">[AI]</span></div>
+            <div>&nbsp; └─ <span class="gate">[?]</span> 2.2 <span class="label">[人工]</span> approve evidence</div>
+            <div><span class="muted">[ ]</span> <span class="phase">3</span> ship safely</div>
+            <div>&nbsp; └─ <span class="muted">[ ]</span> 3.1 release gate</div>
+          </div>
+          <div class="plan-note"><b>✓</b> evidence stops at [?] until a human approves</div>
+        </article>
+        <div class="arrow">→</div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-copy"><b>MIT licensed</b> · zero dependencies · progress survives every window</div>
+        <div class="supports" aria-label="supported tools">
+          <span class="pill">Claude Code</span><span class="pill">Codex</span><span class="pill">Cursor</span><span class="pill">Antigravity</span><span class="pill">MIT</span><span class="pill">Zero Deps</span>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
