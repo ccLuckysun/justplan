@@ -123,6 +123,12 @@ This is a high-level boundary comparison. Exact behavior depends on the host ver
 - Teams that want Orca Bot or another coordinator (`/swarm`, a multi-agent workflow) to read the tree and dispatch one step at a time, while execution agents provide `[?]` evidence and an independent reviewer or human gates `[x]`.
 - Work that can advance one or two steps at a time. Pause naturally at `[Human]` or when context or quota changes, then resume later without aiming for one-shot full automation.
 
+<p align="center">
+  <img src="./assets/orca-bot-demo.en.gif" alt="Orca Bot coordinator demo, with the live progress tree on the left and Codex dispatch, evidence, and acceptance on the right" width="100%" />
+</p>
+
+<p align="center"><em>The left panel shows the live progress tree. The right panel shows the coordinator dispatching Codex → returning `[?]` evidence → independent or human acceptance marking `[x]` → dispatching the next step → gracefully pausing at `[Human]`.</em></p>
+
 ### Who it is not for
 
 - One-off scripts that are written and discarded without a later acceptance step.
@@ -392,6 +398,7 @@ justplan/
 ├── assets/                        # README images and HTML sources
 │   ├── hero.png / hero.en.png     # Kubernetes planning comparison
 │   ├── demo.gif                   # 30-second quickstart demo
+│   ├── orca-bot-demo.gif / orca-bot-demo.en.gif  # Orca Bot dispatch demo
 │   ├── social-preview.png         # 1280x640 share image
 │   └── git-isolation.png / git-isolation.en.png
 ├── examples/quick-demo/          # reproducible minimal example

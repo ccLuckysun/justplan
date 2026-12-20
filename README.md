@@ -127,6 +127,12 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 - 需要 Orca Bot 等主控 Agent（或 `/swarm`、多 Agent 工作流）读进度树、分派单步任务，让执行 Agent 提供 `[?]` 证据，再由独立评审或人工把关 `[x]` 的团队。
 - 接受分步推进、逐项验收的人。一次跑 1–2 步即可，遇到 `[人工]` 或上下文、额度切换就自然停靠，下次续跑，不追求一次性全自动做完。
 
+<p align="center">
+  <img src="./assets/orca-bot-demo.gif" alt="Orca Bot 主控协作演示，左栏实时进度树，右栏派发 Codex、证据与验收流程" width="100%" />
+</p>
+
+<p align="center"><em>左栏实时进度树，右栏由主控派发 Codex → 交 `[?]` 证据 → 独立或人工验收标 `[x]` → 继续分派 → 遇 `[人工]` 优雅停靠。</em></p>
+
 ### 不适合谁
 
 - 一次性脚本，写完即走且没有后续验收的任务。
@@ -387,6 +393,7 @@ justplan/
 ├── assets/                       # README 配图与 HTML 源文件
 │   ├── hero.png / hero.en.png    # Kubernetes 计划对比图
 │   ├── demo.gif                  # 30 秒闭环演示
+│   ├── orca-bot-demo.gif / orca-bot-demo.en.gif  # Orca Bot 主控分派演示
 │   ├── social-preview.png        # 1280×640 分享图
 │   └── git-isolation.png / git-isolation.en.png
 ├── examples/quick-demo/          # 可复现最小样例
