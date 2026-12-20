@@ -182,7 +182,7 @@
       <strong class="brand">Orca</strong><span class="mini-toggle"></span>
       <div class="nav-arrows"><span>←</span><span>→</span></div>
     </div>
-    <div class="main-tab"><span class="avatar">👾</span><span id="topChat">主聊天</span><span class="plus">＋</span></div>
+    <div class="main-tab"><span class="avatar">👾</span><span id="topChat">主聊天</span><span class="plus">+</span></div>
     <div class="top-right"><span class="home-tab"><span>⌂</span><b id="homeLabel">主页</b><span class="badge">1</span></span><span>♧</span><span>▱</span><span>♧</span><span>◧</span><span class="window-mark"></span></div>
   </header>
   <div class="body">
@@ -192,21 +192,21 @@
     </aside>
     <aside class="sidebar">
       <div class="search"><span class="search-icon">⌕</span><span id="searchText">搜索</span></div>
-      <div class="section-head"><span>Bots</span><span class="section-actions"><span>⌕</span><span>＋</span></span></div>
+      <div class="section-head"><span>Bots</span><span class="section-actions"><span>⌕</span><span>+</span></span></div>
       <div class="bot-card"><span class="avatar">👾</span><div><div class="bot-name">dp</div><div class="bot-sub" id="botSub">进行中</div></div></div>
       <div class="chat-row"><span class="house">⌂</span><b id="mainChatLabel">主聊天</b><span class="count" id="runningCount">1 个运行中 ›</span></div>
       <div class="person-row"><span class="person-avatar">D</span><div><b>demo</b><br><span>Orca workspace</span></div><span class="time" id="personTime">刚刚</span></div>
-      <div class="section-head project-head"><span id="projectsLabel">项目</span><span class="section-actions">＋</span></div>
+      <div class="section-head project-head"><span id="projectsLabel">项目</span><span class="section-actions">+</span></div>
       <div class="project"><span class="project-mark">▰</span><b>demo-app</b><span class="share">⌘</span></div>
       <div class="branch"><span class="home">⌂</span><span>main</span><span class="branch-time" id="branchTime">刚刚</span></div>
       <div class="worktree" id="treeAuth"><span class="worker-icon codex" id="authWorker">◌</span><div class="worktree-copy"><div class="worktree-name">step-1-1-auth</div><div class="worktree-branch">feat/step-1-1-auth</div></div><span class="spinner">◔</span></div>
       <div class="worktree" id="treeErrors"><span class="worker-icon codex" id="errorsWorker">◌</span><div class="worktree-copy"><div class="worktree-name">step-1-2-errors</div><div class="worktree-branch">feat/step-1-2-errors</div></div><span class="spinner" id="errorsSpinner">◔</span></div>
     </aside>
     <main class="chat">
-      <div class="chat-head"><div class="chat-tab"><span class="avatar">👾</span><span id="chatTabLabel">主聊天</span></div><span class="chat-add">＋</span><div class="chat-tools"><span>▧</span><span>⌗</span><span>⚙</span></div></div>
+      <div class="chat-head"><div class="chat-tab"><span class="avatar">👾</span><span id="chatTabLabel">主聊天</span></div><span class="chat-add">+</span><div class="chat-tools"><span>▧</span><span>⌗</span><span>⚙</span></div></div>
       <div class="messages" id="messages"></div>
       <div class="running-pill" id="runningPill"><span class="grid-mark">▦</span><span id="runningPillText">1 个运行中</span><span class="up">⌃</span></div>
-      <div class="composer"><div class="input-box"><div class="placeholder" id="placeholder">有问题尽管问，@ 或 /</div><div class="input-bottom"><span class="plus">＋</span><span class="shield">♢</span><div class="model"><span class="model-mark">⌁</span><span id="modelName">Gemini Neon 高</span><span>⌄</span></div><span class="send">↑</span></div></div></div>
+      <div class="composer"><div class="input-box"><div class="placeholder" id="placeholder">有问题尽管问，@ 或 /</div><div class="input-bottom"><span class="plus">+</span><span class="shield">♢</span><div class="model"><span class="model-mark">⌁</span><span id="modelName">Gemini Neon 高</span><span>⌄</span></div><span class="send">↑</span></div></div></div>
       <div class="chat-status"><div class="device"><span>▤ <span id="deviceName">MacBook Pro</span></span><span>▱ dp</span></div><span id="accountName">本地工作区⌄</span></div>
     </main>
     <aside class="planpane">
@@ -224,7 +224,7 @@
   const sceneIndex = Math.min(4, Math.floor(frame / 12));
   const local = frame % 12;
   const copy = isEnglish ? {
-    home: 'Home', now: 'just now', minutes: '2m', queueState: 'current pointer', topChat: 'Main chat', search: 'Search', mainChat: 'Home', projects: 'Projects', botSub: ['Running', '1 running ›', '1 running ›', '1 running ›', '1 needs you'][sceneIndex], running: ['1 running', '1 running', '1 running', '1 running', 'No running task'][sceneIndex], model: 'Gemini Neon High', device: 'MacBook Pro', account: 'Local workspace⌄', planTab: 'plans/PLAN.md', planTitle: 'Phase 1 · delivery progress', path: 'demo-app / main / plans/PLAN.md', tree: 'Progress tree', updated: 'just updated', statusText: 'status comes from acceptance', statusValue: sceneIndex === 4 ? 'paused' : 'in progress', queue: 'resume queue', pointer: sceneIndex === 4 ? '1.3 · waiting for you' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? 'resume any time · ' : 'plans stay local · ', placeholder: 'Ask anything, @ or /', main: 'Main chat',
+    home: 'Home', now: 'just now', minutes: '2m', queueState: 'current pointer', topChat: 'Main chat', search: 'Search', mainChat: 'Main chat', chatStatus: ['1 running ›', '1 running ›', 'updated ›', 'updated ›', '1 needs you ›'], projects: 'Projects', botSub: ['Running', '1 running ›', '1 running ›', '1 running ›', '1 needs you'][sceneIndex], running: ['1 running', '1 running', '1 running', '1 running', 'No running task'][sceneIndex], model: 'Gemini Neon High', device: 'MacBook Pro', account: 'Local workspace⌄', planTab: 'plans/PLAN.md', planTitle: 'Phase 1 · delivery progress', path: 'demo-app / main / plans/PLAN.md', tree: 'Progress tree', updated: 'just updated', statusText: 'status comes from acceptance', statusValue: sceneIndex === 4 ? 'paused' : 'in progress', queue: 'resume queue', pointer: sceneIndex === 4 ? '1.3 · waiting for you' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? 'resume any time · ' : 'plans stay local · ', placeholder: 'Ask anything, @ or /', main: 'Main chat',
     rows: [
       ['Complete auth + unit tests', 'expected · all unit tests green', [['[AI]', 'ai'], ['[auto-check]', 'machine']]],
       ['Harden errors + observability', 'expected · independent review clear', [['[AI]', 'ai'], ['[review-accept]', 'review']]],
@@ -238,7 +238,7 @@
       { title: 'Dock gracefully at [Human]', user: 'Continue the resume queue', status: 'need', cardTitle: 'Step 1.3 · approval needed', cardDetail: 'Configure production secret and confirm release', copy: 'A human step is next. The bot pauses cleanly and keeps the queue ready.', work: 'Worked 12s ›', badge: 'NEEDS YOU' }
     ]
   } : {
-    home: '主页', now: '刚刚', minutes: '2分钟', queueState: '当前指针', topChat: '主聊天', search: '搜索', mainChat: '主聊天', projects: '项目', botSub: ['进行中', '1 个运行中 ›', '1 个运行中 ›', '1 个运行中 ›', '1 个需要你'][sceneIndex], running: ['1 个运行中', '1 个运行中', '1 个运行中', '1 个运行中', '无运行任务'][sceneIndex], model: 'Gemini Neon 高', device: 'MacBook Pro', account: '本地工作区⌄', planTab: 'plans/PLAN.md', planTitle: '阶段 1 · 交付进度', path: 'demo-app / main / plans/PLAN.md', tree: '进度树', updated: '刚刚更新', statusText: '状态由验收写入', statusValue: sceneIndex === 4 ? '已停靠' : '计划进行中', queue: '续跑队列', pointer: sceneIndex === 4 ? '1.3 · 等待你处理' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? '随时接续 · ' : '计划留在本地 · ', placeholder: '有问题尽管问，@ 或 /', main: '主聊天',
+    home: '主页', now: '刚刚', minutes: '2分钟', queueState: '当前指针', topChat: '主聊天', search: '搜索', mainChat: '主聊天', chatStatus: ['1 个运行中 ›', '1 个运行中 ›', '已更新 ›', '已更新 ›', '1 个需要你 ›'], projects: '项目', botSub: ['进行中', '1 个运行中 ›', '1 个运行中 ›', '1 个运行中 ›', '1 个需要你'][sceneIndex], running: ['1 个运行中', '1 个运行中', '1 个运行中', '1 个运行中', '无运行任务'][sceneIndex], model: 'Gemini Neon 高', device: 'MacBook Pro', account: '本地工作区⌄', planTab: 'plans/PLAN.md', planTitle: '阶段 1 · 交付进度', path: 'demo-app / main / plans/PLAN.md', tree: '进度树', updated: '刚刚更新', statusText: '状态由验收写入', statusValue: sceneIndex === 4 ? '已停靠' : '计划进行中', queue: '续跑队列', pointer: sceneIndex === 4 ? '1.3 · 等待你处理' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? '随时接续 · ' : '计划留在本地 · ', placeholder: '有问题尽管问，@ 或 /', main: '主聊天',
     rows: [
       ['补齐接口鉴权与单测', '预期 · 单测全绿', [['AI', 'ai'], ['机检验收', 'machine']]],
       ['梳理错误处理与日志', '预期 · 独立评审无阻塞', [['AI', 'ai'], ['评审验收', 'review']]],
@@ -274,7 +274,7 @@
   document.getElementById('personTime').textContent = copy.now;
   document.getElementById('branchTime').textContent = copy.now;
   document.getElementById('botSub').textContent = copy.botSub;
-  document.getElementById('runningCount').textContent = copy.botSub[sceneIndex === 4 ? 4 : sceneIndex >= 1 ? 1 : 0];
+  document.getElementById('runningCount').textContent = copy.chatStatus[sceneIndex];
   document.getElementById('chatTabLabel').textContent = copy.main;
   document.getElementById('runningPillText').textContent = copy.running;
   document.getElementById('runningPill').style.display = sceneIndex === 4 ? 'none' : 'flex';
