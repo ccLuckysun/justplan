@@ -47,7 +47,7 @@ If tracked files are found, warn first and list them all. Ignoring does not untr
 
 ## Batch acceptance and adjustment
 
-- For each specified `[?]` leaf, show the deliverable, code or doc excerpts, diff, or viewable page, covering the review scope. Explicit approval sets `[x]`; rejection sets `[!]`.
+- For each specified `[?]` leaf, show the deliverable, code or doc excerpts, diff, or viewable page, covering the review scope. An untagged item needs explicit approval for `[x]`; a delegated item follows the mode selected for this run and independent review. Rejection sets `[!]`.
 - Only when it cannot be viewed directly and review is genuinely needed, build a preview in `plans/reviews/<ID>/`. A preview does not affect entering `[?]`.
 - `Verification` keeps valid evidence or a repo-root-relative path such as `reports/final.pdf`. `Note` briefly states the current state, blockers, and next step, and can coexist with partial verification.
 - If all children pass but the user reports an overall defect, add a specific `[!]` rework or acceptance leaf after confirmation, keeping valid results.
@@ -67,14 +67,18 @@ When the active top level is non-empty and all `[x]`, and the root has no resume
 - Do not move business deliverables or existing archives. After moving, verify internal links, including sub-plans, specs, and deprecated paths.
 - If the user explicitly asks for permanent deletion instead, the completion conditions still apply. List the exact paths and whether historical archives are involved, and delete only after a second explicit confirmation.
 
+- Use three tests when proposing a delegation tag in a planning draft. 1) If it involves manual operations, high-risk decisions, or subjective judgment such as frontend visual or UX feel, leave it untagged. 2) If deterministic command or script output alone proves the criterion, propose `[auto-check]`. 3) If written review criteria are explicit but the artifact must be read, propose `[review-accept]`. If unsure, leave it untagged and write the tag only after the user confirms the draft.
+
 ## Core Conventions
 
 - `plans/PROGRESS.md` is for navigation only. Always read the root `plans/PLAN.md`, every ancestor along the way, and the plan that owns the target; they are authoritative for scope, status, and notes.
 - Read the linked `plans/specs/<ID>.md` at every level. Only `## Confirmed Requirements` is binding; child levels inherit ancestor requirements. Stop and reconcile on a broken link or conflict.
-- Root and sub-plans follow the same rules. Leaves are tagged `[AI]` or `[Human]`; containers are tagged `→ ./<NN-short-name>/PLAN.md`; an owner tag and a pointer never coexist.
-- An item with neither tag nor pointer is an unexpanded phase, `[ ]` by default, not directly executable. Deprecated items and their descendants, and archives, are skipped in traversal.
+- Root and sub-plans follow the same rules. Leaves carry `[AI]` or `[Human]`. Only `[AI]` leaves may optionally carry exactly one `[auto-check]` or `[review-accept]`. The two tags are mutually exclusive, as are `[Human]` and delegation tags. Both tags together, or a delegation tag on `[Human]` or a container, is treated as untagged and requires human acceptance. Containers carry `→ ./<NN-short-name>/PLAN.md`. An owner tag and a pointer never coexist.
+- An item with neither tag nor pointer is an unexpanded phase, `[ ]` by default, and not directly executable. A leaf without a delegation tag defaults to human acceptance (fail-closed). Deprecated items and their descendants, and archives, are skipped in traversal.
 - A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, `[!]` blocked, failed, or rejected.
-- Only the user's explicit acceptance marks a leaf `[x]`. A container rolls up non-empty active children only; an empty sub-plan or a broken link is a structural error.
+- Delegation tags are written only after the planning draft is confirmed by the user. Never add or widen one during execution. Untagged leaves, `[Human]`, subjective judgment, high-risk operations, and archiving or deletion always require human approval.
+- An untagged leaf becomes `[x]` only after the user's explicit acceptance. A delegated leaf needs an independent review by someone who did not author its deliverable, and only a passing `[auto-check]`, or a passing `[review-accept]` in a user-selected managed run, may mark `[x]`. The executor may not self-review, and a controller who authored the deliverable may not self-mark `[x]`. A container rolls up non-empty active children only. An empty sub-plan or a broken link is a structural error.
+- When no mode is specified, strict mode is the default and releases only user-authorized delegated leaves (`[auto-check]` may release after independent review, while `[review-accept]` with an independent review opinion goes to a human decision). Managed mode requires explicit per-run user selection, and both tags may release after independent review.
 - Evaluate bottom-up in order: any `[!]` → `[!]`; all `[x]` → `[x]`; all `[ ]` → `[ ]`; otherwise `[~]`.
 - External executors and sub-agents treat all of `plans/` as read-only. The main agent rechecks external changes before writing and stops on a conflict instead of overwriting.
 - On a status change, write the leaf first, then update ancestors level by level. Rewrite an ancestor plan only when its rollup status or the root resume queue changes.

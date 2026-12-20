@@ -84,8 +84,8 @@ You don't need implementation details at the start. Write down the goal and a fe
 **If it's too big, keep splitting until it's certainly doable.**
 Any level can be expanded, to any depth. Every step is small enough to be "certainly doable", so the Agent has no room to improvise inside a step. Details don't go into the plan body; they are written on demand to `plans/specs/<ID>.md` as the basis for that step.
 
-**Every completed step awaits your acceptance.**
-When the Agent finishes a step it marks it `[?]` with evidence attached. It only becomes `[x]` after you look at the actual result and say "accepted". If you're not satisfied, reject just that step for targeted rework instead of starting over.
+**Every completed step has an acceptance gate.**
+When the Agent finishes a step it marks it `[?]` with evidence attached. An untagged leaf becomes `[x]` only after you inspect it and accept it. Delegated leaves follow the mode selected for this run and independent-review rules. If you're not satisfied, reject just that step for targeted rework instead of starting over.
 
 **Progress survives a new window or a used-up quota.**
 All progress lives in plain Markdown files under `plans/`. A multi-step run keeps a resume queue line at the end of the root `plans/PLAN.md` recording where execution stopped; a single leaf executed directly writes no queue line and resumes from its own `[~]` status and `Note`. When the quota runs out it just stops, and after you recover — or in a brand-new window — the Agent reads the plan back and continues.
@@ -114,6 +114,10 @@ Using "monthly report release" as the example, a handful of sentences run the wh
 | `Accept 2.1 and 2.2, then continue with 2.3` | Marks both `[x]`, then runs `2.3` |
 
 The Agent stops and waits whenever it hits a manual step. Accepting on its own never advances the queue: `2.3` depends on both `2.1` and `2.2` being accepted, so you accept them and then explicitly ask `justplan-run` to continue. A bare "ok" is never read as both "done" and "accepted".
+
+### Delegated acceptance and resume queues
+
+After the planning draft is confirmed, an `[AI]` leaf may carry one mutually exclusive `[auto-check]` or `[review-accept]` tag. An untagged leaf still defaults to human acceptance. Strict mode auto-releases only user-authorized `[auto-check]` leaves, and sends `[review-accept]` with an independent review opinion to a human decision. Managed mode must be explicitly selected for this run and can auto-release both after independent review. The resume queue advances only listed leaves. When one leaf blocks, it continues with independent queued leaves and never starts a leaf outside the queue. Plans without delegation tags keep exactly the same acceptance authority, with human confirmation still required. Independent queued-leaf progress around a blocker follows the current `justplan-run` rules.
 
 A small project usually has just two files, `plans/PLAN.md` and `plans/PROGRESS.md`. Only complex projects grow sub-plan directories, `specs/` (confirmed details), `reviews/` (temporary previews), and `archive/` (archives) on demand.
 
@@ -147,7 +151,7 @@ The node syntax is identical in the root plan and in sub-plans at any depth:
 - An item with neither an owner nor a pointer is a phase to expand; it must be split, or have an owner assigned, before it can be executed.
 - An owner tag and a sub-plan pointer never coexist.
 
-A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, `[!]` blocked, failed, or rejected. Only your explicit acceptance can mark a leaf `[x]`.
+A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, `[!]` blocked, failed, or rejected. An untagged leaf needs your explicit acceptance for `[x]`, while delegated leaves follow the mode selected for this run and independent-review rules.
 
 **Root `plans/PLAN.md`**
 

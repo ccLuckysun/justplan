@@ -27,6 +27,8 @@ Go leaf by leaf in document order against the applicable requirements, giving fi
 
 In the conversation, expand only items with differences or needing judgment. If there are none, just state the verification result.
 
+Read-only conclusions and measured evidence support the controller's independent review only when the checker did not author the leaf deliverable. justplan-check itself never marks a leaf `[x]`.
+
 | ID | Current vs. suggested | Evidence or gap |
 |---|---|---|
 | 1 | `[ ] → [?]` | sources of the three tables in `reports/sources.csv` match the raw records |
@@ -43,10 +45,12 @@ In the conversation, expand only items with differences or needing judgment. If 
 
 - `plans/PROGRESS.md` is for navigation only. Always read the root `plans/PLAN.md`, every ancestor along the way, and the plan that owns the target; they are authoritative for scope, status, and notes.
 - Read the linked `plans/specs/<ID>.md` at every level. Only `## Confirmed Requirements` is binding; child levels inherit ancestor requirements. Stop and reconcile on a broken link or conflict.
-- Root and sub-plans follow the same rules. Leaves are tagged `[AI]` or `[Human]`; containers are tagged `→ ./<NN-short-name>/PLAN.md`; an owner tag and a pointer never coexist.
-- An item with neither tag nor pointer is an unexpanded phase, `[ ]` by default, not directly executable. Deprecated items and their descendants, and archives, are skipped in traversal.
+- Root and sub-plans follow the same rules. Leaves carry `[AI]` or `[Human]`. Only `[AI]` leaves may optionally carry exactly one `[auto-check]` or `[review-accept]`. The two tags are mutually exclusive, as are `[Human]` and delegation tags. Both tags together, or a delegation tag on `[Human]` or a container, is treated as untagged and requires human acceptance. Containers carry `→ ./<NN-short-name>/PLAN.md`. An owner tag and a pointer never coexist.
+- An item with neither tag nor pointer is an unexpanded phase, `[ ]` by default, and not directly executable. A leaf without a delegation tag defaults to human acceptance (fail-closed). Deprecated items and their descendants, and archives, are skipped in traversal.
 - A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, `[!]` blocked, failed, or rejected.
-- Only the user's explicit acceptance marks a leaf `[x]`. A container rolls up non-empty active children only; an empty sub-plan or a broken link is a structural error.
+- Delegation tags are written only after the planning draft is confirmed by the user. Never add or widen one during execution. Untagged leaves, `[Human]`, subjective judgment, high-risk operations, and archiving or deletion always require human approval.
+- An untagged leaf becomes `[x]` only after the user's explicit acceptance. A delegated leaf needs an independent review by someone who did not author its deliverable, and only a passing `[auto-check]`, or a passing `[review-accept]` in a user-selected managed run, may mark `[x]`. The executor may not self-review, and a controller who authored the deliverable may not self-mark `[x]`. A container rolls up non-empty active children only. An empty sub-plan or a broken link is a structural error.
+- When no mode is specified, strict mode is the default and releases only user-authorized delegated leaves (`[auto-check]` may release after independent review, while `[review-accept]` with an independent review opinion goes to a human decision). Managed mode requires explicit per-run user selection, and both tags may release after independent review.
 - Evaluate bottom-up in order: any `[!]` → `[!]`; all `[x]` → `[x]`; all `[ ]` → `[ ]`; otherwise `[~]`.
 - External executors and sub-agents treat all of `plans/` as read-only. The main agent rechecks external changes before writing and stops on a conflict instead of overwriting.
 - On a status change, write the leaf first, then update ancestors level by level. Rewrite an ancestor plan only when its rollup status or the root resume queue changes.
