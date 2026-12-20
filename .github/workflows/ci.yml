@@ -34,7 +34,11 @@ jobs:
           def skill_names(root):
               if not root.is_dir():
                   raise SystemExit(f"missing skills directory: {root}")
-              return {path.name for path in root.iterdir() if path.is_dir()}
+              return {
+                  path.name
+                  for path in root.iterdir()
+                  if path.is_dir() and not path.name.startswith(".")
+              }
 
           zh_names = skill_names(zh_root)
           en_names = skill_names(en_root)
