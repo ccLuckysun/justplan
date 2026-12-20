@@ -9,7 +9,7 @@
 
 <p align="center">
   先做一棵人能看懂的轻量计划树，再由你或 Orca Bot 等主控按步分派、逐项验收，不求一次做完。<br />
-  按阶段看清目标和交付预期，做到哪步再细化，随时暂停、续跑，过程不污染 Git。
+  目标和交付预期先看清，细节按需展开，随时暂停、续跑，过程不污染 Git。
 </p>
 
 <p align="center"><em>Plan first, execute in small steps, and accept evidence before AI moves on.</em></p>
@@ -131,7 +131,7 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
   <img src="./assets/orca-bot-demo.gif" alt="Orca Bot 主控协作演示，左栏实时进度树，右栏派发 Codex、证据与验收流程" width="100%" />
 </p>
 
-<p align="center"><em>左栏实时进度树，右栏由主控派发 Codex → 交 `[?]` 证据 → 独立或人工验收标 `[x]` → 继续分派 → 遇 `[人工]` 优雅停靠。</em></p>
+<p align="center"><em>五幕演示：1/5 读取计划，锁定队列 → 2/5 交 `[?]` 证据，等待验收 → 3/5 验收通过 `[x]`，自动分派 1.2 → 4/5 独立评审闭环 1.2 → 5/5 遇 `[人工]` 优雅停靠。</em></p>
 
 ### 不适合谁
 

@@ -113,7 +113,7 @@ The image is a real `sub2api` Kubernetes multi-replica migration and rollout exa
 | Who accepts the work and whether AI self-review is blocked | The Agent first provides `[?]` and evidence; a human or independent review is required before `[x]` | Some tools let the same Agent mark work complete, with independent acceptance depending on host settings |
 | Recursive splitting on demand | Any phase can be expanded to any depth, with details moved into `specs/` when needed | Often expanded once or limited to a few levels, depending on the tool |
 | Whether process files pollute Git | Plans go to local `.git/info/exclude` by default and stay out of commits | May write project files or require users to configure ignore rules themselves |
-| Lightweight and coordinator-friendly | A pure Markdown plan tree plus acceptance gates, with no executor attached. Orca Bot or another coordinator can read the tree, dispatch one step, and route independent review | Heavy frameworks often bundle roles, an orchestrator, and a runtime, which can compete with an existing coordinator for control |
+| Lightweight and coordinator-friendly | A pure Markdown plan tree plus acceptance gates, with no executor attached. Orca Bot or another coordinator can read the tree, dispatch one step, and route independent review | Heavy frameworks bundle orchestration and a runtime, which may compete with an existing coordinator |
 
 This is a high-level boundary comparison. Exact behavior depends on the host version and configuration.
 
@@ -127,7 +127,7 @@ This is a high-level boundary comparison. Exact behavior depends on the host ver
   <img src="./assets/orca-bot-demo.en.gif" alt="Orca Bot coordinator demo, with the live progress tree on the left and Codex dispatch, evidence, and acceptance on the right" width="100%" />
 </p>
 
-<p align="center"><em>The left panel shows the live progress tree. The right panel shows the coordinator dispatching Codex → returning `[?]` evidence → independent or human acceptance marking `[x]` → dispatching the next step → gracefully pausing at `[Human]`.</em></p>
+<p align="center"><em>Five scenes: 1/5 Read the plan, lock the queue → 2/5 Return `[?]` evidence and wait for acceptance → 3/5 Accept `[x]` and auto-dispatch 1.2 → 4/5 Close the independent review loop for 1.2 → 5/5 Dock gracefully at `[Human]`.</em></p>
 
 ### Who it is not for
 

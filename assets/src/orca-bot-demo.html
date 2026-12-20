@@ -2,267 +2,309 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1100, initial-scale=1">
-<title>justplan · Orca Bot orchestration</title>
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Orca Bot · justplan</title>
 <style>
   :root {
-    --bg: #0b1017;
-    --panel: #0f151d;
-    --panel-2: #111922;
-    --line: #25303b;
-    --text: #f0f6fc;
-    --soft: #c9d1d9;
-    --muted: #8b949e;
-    --dim: #6e7681;
-    --blue: #79c0ff;
-    --green: #56d364;
-    --lime: #7ee787;
-    --yellow: #e3b341;
-    --purple: #d2a8ff;
-    --red: #ff7b72;
+    --canvas: #ffffff;
+    --sidebar: #f6f6f7;
+    --sidebar-deep: #f0f0f2;
+    --line: #e8e8eb;
+    --line-dark: #dcdce0;
+    --text: #1d1d1f;
+    --sub: #6e6e73;
+    --muted: #8e8e93;
+    --purple: #8e63b7;
+    --purple-soft: #eee6f8;
+    --blue: #3478d4;
+    --blue-soft: #eaf2ff;
+    --green: #248a3d;
+    --green-soft: #e7f5ea;
+    --orange: #d96c24;
+    --orange-soft: #fff0e5;
+    --red: #e64b3c;
+    --red-soft: #ffebe9;
+    --yellow: #bd741b;
+    --yellow-soft: #fff4df;
   }
   * { box-sizing: border-box; }
-  html, body { width: 1100px; height: 640px; margin: 0; overflow: hidden; }
+  html, body { width: 1200px; height: 720px; margin: 0; overflow: hidden; }
   body {
     color: var(--text);
-    background: #0b1017;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--canvas);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .canvas {
-    width: 1100px; height: 640px; padding: 14px;
-    background:
-      radial-gradient(580px 390px at -4% -10%, rgba(56,139,253,.28), transparent 72%),
-      radial-gradient(600px 360px at 102% 104%, rgba(63,185,80,.19), transparent 72%),
-      linear-gradient(145deg, #101822 0%, #0b1017 58%, #0d161b 100%);
-  }
-  .window {
-    width: 1072px; height: 612px; overflow: hidden; border-radius: 17px;
-    background: var(--panel); box-shadow: 0 26px 64px rgba(0,0,0,.46), inset 0 0 0 1px #2b3643;
-  }
+  button { font: inherit; border: 0; background: transparent; color: inherit; }
+  .app { width: 1200px; height: 720px; overflow: hidden; background: var(--canvas); }
   .titlebar {
-    height: 52px; display: grid; grid-template-columns: 190px 1fr 190px; align-items: center;
-    padding: 0 20px; background: #161b22; border-bottom: 1px solid #21262d;
+    height: 44px; display: grid; grid-template-columns: 310px 1fr 420px; align-items: center;
+    padding: 0 13px; border-bottom: 1px solid var(--line); background: #fafafa;
   }
-  .lights { display: flex; gap: 8px; align-items: center; }
-  .lights i { width: 12px; height: 12px; display: block; border-radius: 50%; }
-  .title { justify-self: center; color: #c9d1d9; font-size: 14px; font-weight: 650; letter-spacing: .18px; white-space: nowrap; }
-  .scene-meta { justify-self: end; color: #7d8590; font: 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .body { height: 560px; display: grid; grid-template-columns: 42% 58%; }
-  .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-  .panel + .panel { border-left: 1px solid #21262d; }
-  .panel-head {
-    height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 0 21px; background: #11161d; border-bottom: 1px solid #202832;
-  }
-  .head-left { min-width: 0; display: flex; align-items: center; gap: 10px; }
-  .eyebrow { color: var(--muted); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .55px; }
-  .filename { color: var(--soft); font: 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
-  .live-chip { color: var(--green); background: rgba(63,185,80,.12); border: 1px solid rgba(63,185,80,.28); border-radius: 5px; padding: 4px 7px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .stage-chip { color: var(--blue); font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
-  .plan-main { min-height: 0; flex: 1; padding: 18px 18px 15px; background: #0e141b; }
-  .plan-card { height: 100%; padding: 17px 15px 14px; border-radius: 11px; background: #111a23; box-shadow: inset 0 0 0 1px #27323d, 0 10px 24px rgba(0,0,0,.14); }
-  .plan-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .plan-title strong { color: var(--text); font-size: 15px; letter-spacing: .1px; }
-  .plan-title span { color: var(--dim); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .plan-subtitle { color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; padding-bottom: 12px; border-bottom: 1px solid #24303a; }
-  .tree { margin-top: 12px; display: grid; gap: 8px; }
-  .row { position: relative; padding: 9px 9px 9px 10px; border: 1px solid transparent; border-radius: 8px; min-height: 72px; background: rgba(13,18,24,.38); }
-  .row.current { border-color: rgba(121,192,255,.45); background: rgba(56,139,253,.09); box-shadow: 0 0 0 1px rgba(121,192,255,.06), 0 5px 17px rgba(0,0,0,.13); }
-  .row.waiting { border-color: rgba(227,179,65,.38); background: rgba(227,179,65,.07); }
-  .row-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .status { width: 29px; flex: none; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .status.todo { color: var(--dim); } .status.working { color: var(--yellow); } .status.question { color: var(--blue); } .status.done { color: var(--green); }
-  .step-id { color: var(--text); font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .tag { flex: none; display: inline-block; padding: 2px 5px 3px; border-radius: 4px; font-size: 10px; line-height: 13px; font-weight: 700; white-space: nowrap; }
-  .tag.ai { color: var(--blue); background: rgba(88,166,255,.13); box-shadow: inset 0 0 0 1px rgba(88,166,255,.28); }
-  .tag.review { color: var(--purple); background: rgba(210,168,255,.12); box-shadow: inset 0 0 0 1px rgba(210,168,255,.27); }
-  .tag.machine { color: var(--green); background: rgba(63,185,80,.12); box-shadow: inset 0 0 0 1px rgba(63,185,80,.27); }
-  .tag.human { color: var(--yellow); background: rgba(227,179,65,.13); box-shadow: inset 0 0 0 1px rgba(227,179,65,.28); }
-  .step-name { margin-top: 6px; color: var(--soft); font-size: 12.5px; line-height: 17px; }
-  .step-expect { margin-top: 3px; color: var(--muted); font-size: 10.5px; line-height: 15px; }
-  .step-expect b { color: #a5d6ff; font-weight: 600; }
-  .queue-bar { height: 78px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 20px; background: #10161d; border-top: 1px solid #202a34; }
-  .queue-label { color: var(--muted); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .2px; }
-  .queue-line { display: flex; align-items: center; gap: 8px; font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .queue-step { color: var(--dim); } .queue-step.active { color: var(--blue); } .queue-step.done { color: var(--green); }
-  .arrow { color: #4b5561; }
-  .workbench-head { height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 21px; background: #11161d; border-bottom: 1px solid #202832; }
-  .workbench-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .orca-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #0b1017; background: linear-gradient(135deg, #79c0ff, #56d364); font-size: 16px; font-weight: 800; box-shadow: 0 4px 14px rgba(86,211,100,.2); }
-  .workbench-title > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-  .workbench-title strong { color: var(--text); font-size: 16px; white-space: nowrap; } .workbench-title span { color: var(--muted); font-size: 11px; white-space: nowrap; }
-  .right-main { min-height: 0; flex: 1; padding: 14px 17px 13px; background: #0e141b; }
-  .scene-card { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 11px; background: #111a23; box-shadow: inset 0 0 0 1px #27323d, 0 10px 24px rgba(0,0,0,.14); }
-  .scene-banner { min-height: 57px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 15px; background: linear-gradient(90deg, rgba(56,139,253,.12), rgba(56,139,253,0)); border-bottom: 1px solid #25303b; }
-  .scene-number { color: var(--blue); font: 700 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .45px; }
-  .scene-heading { margin-top: 2px; color: var(--text); font-size: 14px; font-weight: 700; }
-  .scene-note { max-width: 270px; color: var(--muted); font-size: 10.5px; line-height: 14px; text-align: right; }
-  .conversation { min-height: 0; flex: 1; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
-  .bubble { max-width: 84%; padding: 9px 11px; border-radius: 9px; font-size: 12px; line-height: 17px; }
-  .bubble.user { align-self: flex-end; color: #dbeafe; background: rgba(56,139,253,.18); box-shadow: inset 0 0 0 1px rgba(121,192,255,.26); }
-  .bubble.bot { align-self: flex-start; color: var(--soft); background: #17212b; box-shadow: inset 0 0 0 1px #2b3945; }
-  .bubble.bot strong { color: var(--text); font-weight: 700; }
-  .bubble .mono { color: #a5d6ff; font: 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .bubble .ok { color: var(--lime); font-weight: 700; }
-  .bubble .warn { color: #ffd580; font-weight: 700; }
-  .action { align-self: flex-start; width: 88%; padding: 10px 11px; border-radius: 9px; background: #101820; box-shadow: inset 0 0 0 1px #2b3945; }
-  .action.blue { box-shadow: inset 0 0 0 1px rgba(121,192,255,.38); background: rgba(56,139,253,.07); }
-  .action.green { box-shadow: inset 0 0 0 1px rgba(86,211,100,.36); background: rgba(63,185,80,.07); }
-  .action.yellow { box-shadow: inset 0 0 0 1px rgba(227,179,65,.42); background: rgba(227,179,65,.065); }
-  .action.purple { box-shadow: inset 0 0 0 1px rgba(210,168,255,.36); background: rgba(210,168,255,.06); }
-  .action-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .action-title { color: var(--text); font-size: 12px; font-weight: 700; }
-  .action-kicker { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .action-body { margin-top: 6px; color: var(--soft); font-size: 11px; line-height: 16px; }
-  .action-body .mono { color: #a5d6ff; font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .action-body .green-text { color: var(--lime); font-weight: 650; }
-  .action-body .yellow-text { color: #ffd580; font-weight: 650; }
-  .worker { display: inline-flex; align-items: center; gap: 6px; margin-right: 7px; padding: 2px 6px; border-radius: 4px; font: 700 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .worker.codex { color: var(--blue); background: rgba(88,166,255,.13); } .worker.claude { color: var(--purple); background: rgba(210,168,255,.13); }
-  .worker-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
-  .receipt { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid #25303b; color: var(--dim); font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .receipt .live { color: var(--green); } .receipt .live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .footer { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; color: var(--dim); background: #10161d; border-top: 1px solid #202a34; font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .footer .good { color: var(--green); }
-  .footer .pause { color: var(--yellow); }
+  .title-left { min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .lights { display: flex; align-items: center; gap: 8px; }
+  .lights i { width: 13px; height: 13px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .brand { font-size: 16px; font-weight: 700; letter-spacing: -.25px; }
+  .mini-toggle { width: 16px; height: 12px; border: 1.5px solid #77777c; border-radius: 3px; margin-left: 7px; }
+  .nav-arrows { margin-left: auto; display: flex; gap: 18px; color: #2c2c2e; font-size: 21px; line-height: 1; }
+  .main-tab { justify-self: start; display: flex; align-items: center; gap: 8px; height: 30px; min-width: 118px; padding: 0 12px; border-radius: 9px; background: #e7e7e9; font-size: 14px; font-weight: 650; }
+  .main-tab .avatar { width: 21px; height: 21px; font-size: 13px; }
+  .main-tab .plus { font-size: 21px; font-weight: 400; margin-left: 8px; color: #6e6e73; }
+  .top-right { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 20px; color: #626267; font-size: 18px; }
+  .home-tab { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: #e7e7e9; color: #1d1d1f; font-size: 14px; }
+  .home-tab .badge { width: 19px; height: 19px; display: inline-grid; place-items: center; border-radius: 50%; color: #fff; background: #1d1d1f; font-size: 11px; font-weight: 700; }
+  .window-mark { width: 16px; height: 13px; border: 1.5px solid #77777c; border-radius: 3px; margin-left: 3px; }
+  .body { height: 676px; display: grid; grid-template-columns: 40px 225px minmax(0, 1fr) 335px; }
+  .icon-rail { background: #fafafa; border-right: 1px solid var(--line); display: flex; min-width: 0; flex-direction: column; align-items: center; padding-top: 14px; gap: 15px; }
+  .rail-icon { width: 30px; height: 30px; display: grid; place-items: center; color: #69696e; font-size: 18px; line-height: 1; border-radius: 8px; }
+  .rail-icon.active { color: #1d1d1f; background: #e6e6e8; box-shadow: inset 0 0 0 1px #d5d5d8; }
+  .rail-spacer { flex: 1; }
+  .rail-avatar { width: 23px; height: 23px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 50%; color: #fff; background: #28282b; font-size: 11px; font-weight: 650; }
+  .sidebar { min-width: 0; overflow: hidden; background: var(--sidebar); border-right: 1px solid var(--line); padding: 13px 10px 10px; }
+  .search { height: 31px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 9px; color: #8e8e93; background: #e9e9eb; font-size: 14px; }
+  .search-icon { font-size: 20px; line-height: 1; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 7px 7px; color: var(--sub); font-size: 13px; font-weight: 650; }
+  .section-actions { display: flex; align-items: center; gap: 14px; color: #727277; font-size: 18px; font-weight: 400; }
+  .bot-card { height: 53px; display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 10px; background: #dfdfe1; }
+  .avatar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: #4e376d; background: linear-gradient(145deg, #e8d4ff 4%, #a873d0 88%); box-shadow: inset 0 0 0 1px rgba(69,36,96,.15); font-size: 18px; line-height: 1; }
+  .bot-name { min-width: 0; font-size: 15px; font-weight: 700; }
+  .bot-sub { color: var(--sub); font-size: 11px; margin-top: 2px; white-space: nowrap; }
+  .chat-row { height: 35px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 31px; color: var(--text); font-size: 13px; }
+  .chat-row .house { color: #66666b; font-size: 16px; }
+  .chat-row .count { flex: none; margin-left: auto; color: var(--sub); font-size: 11px; white-space: nowrap; }
+  .person-row { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 10px; color: var(--sub); border-top: 1px solid #e3e3e5; font-size: 12px; }
+  .person-avatar { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: #4d6b9b; font-size: 12px; font-weight: 700; }
+  .person-row .time { margin-left: auto; color: var(--muted); font-size: 10px; }
+  .project-head { margin-top: 15px; padding-top: 14px; border-top: 1px solid #e2e2e4; }
+  .project { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; font-size: 14px; font-weight: 650; }
+  .project .project-mark { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 5px; color: #fff; background: #9c9c9f; font-size: 10px; }
+  .project .share { color: var(--sub); font-size: 14px; }
+  .branch { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 30px; color: #303034; font-size: 12px; }
+  .branch .home { color: #6e6e73; font-size: 15px; }
+  .branch .branch-time { margin-left: auto; color: var(--muted); font-size: 10px; }
+  .worktree { display: none; align-items: center; gap: 6px; min-width: 0; height: 39px; padding: 3px 7px 3px 29px; border-radius: 8px; color: #353539; }
+  .worktree.visible { display: flex; }
+  .worktree.current { background: #e8e8ea; }
+  .worker-icon { width: 18px; height: 18px; display: inline-grid; place-items: center; flex: none; border-radius: 5px; color: #fff; font-size: 13px; font-weight: 700; }
+  .worker-icon.codex { background: #5f6570; }
+  .worker-icon.claude { background: #e8782d; }
+  .worktree-copy { min-width: 0; flex: 1; }
+  .worktree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+  .worktree-branch { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9px; }
+  .worktree-time { flex: none; color: var(--muted); font-size: 9px; }
+  .spinner { color: var(--orange); font-size: 16px; line-height: 1; }
+  .bot-badge { width: 13px; height: 13px; display: inline-grid; place-items: center; border-radius: 50%; color: #5b3c7b; background: #d9c5ef; font-size: 8px; }
+  .chat { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: #fff; }
+  .chat-head { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 15px; border-bottom: 1px solid var(--line); }
+  .chat-tab { height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 10px; border-radius: 9px; background: #ededee; font-size: 13px; font-weight: 650; }
+  .chat-tab .avatar { width: 19px; height: 19px; font-size: 12px; border-radius: 6px; }
+  .chat-add { color: var(--sub); font-size: 21px; line-height: 1; }
+  .chat-tools { margin-left: auto; display: flex; gap: 14px; color: #77777c; font-size: 15px; }
+  .messages { min-height: 0; flex: 1; overflow: hidden; padding: 25px 26px 8px; }
+  .user-bubble { max-width: 80%; margin-left: auto; padding: 11px 14px; border-radius: 15px; color: #303034; background: #f3f3f5; font-size: 13px; line-height: 19px; }
+  .bot-message { display: flex; gap: 10px; margin-top: 27px; }
+  .bot-message > .avatar { width: 30px; height: 30px; font-size: 17px; border-radius: 9px; }
+  .bot-body { min-width: 0; flex: 1; }
+  .workbar { display: inline-flex; align-items: center; gap: 5px; height: 22px; color: var(--sub); font-size: 12px; }
+  .workbar .chev { color: #8e8e93; font-size: 15px; }
+  .status-card { margin-top: 7px; padding: 12px 13px 11px; border: 1px solid var(--line-dark); border-radius: 11px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.035); }
+  .status-line { display: flex; align-items: center; gap: 6px; color: var(--sub); font-size: 11px; }
+  .status-line .status-dot { font-size: 13px; line-height: 1; }
+  .status-line .status-dot.running, .status-line .status-dot.pending { color: var(--orange); }
+  .status-line .status-dot.done { color: var(--green); }
+  .status-line .status-dot.need { color: var(--red); }
+  .status-line .status-label { font-weight: 650; }
+  .status-line .external { margin-left: auto; color: #7d7d82; font-size: 17px; line-height: 1; }
+  .status-title { margin-top: 7px; font-size: 14px; font-weight: 650; line-height: 19px; }
+  .status-detail { margin-top: 4px; color: var(--sub); font-size: 11px; line-height: 16px; }
+  .bot-copy { margin: 10px 0 0; color: #303034; font-size: 13px; line-height: 20px; }
+  .bot-copy .mono { padding: 1px 4px; border-radius: 4px; color: #4d4d52; background: #f1f1f3; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; }
+  .running-pill { position: absolute; left: 50%; bottom: 103px; transform: translateX(-50%); z-index: 2; height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #e1e1e4; border-radius: 16px; color: #4b4b50; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 12px; }
+  .running-pill .grid-mark { color: #c2a038; font-size: 12px; }
+  .running-pill .up { color: #77777c; font-size: 13px; }
+  .composer { flex: none; height: 103px; padding: 0 15px 11px; }
+  .input-box { height: 91px; padding: 13px 14px 9px; border: 1px solid var(--line-dark); border-radius: 15px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .placeholder { color: #98989d; font-size: 13px; }
+  .input-bottom { height: 43px; display: flex; align-items: end; gap: 15px; color: #77777c; }
+  .input-bottom .plus { font-size: 21px; line-height: 1; }
+  .input-bottom .shield { font-size: 15px; }
+  .model { margin-left: auto; display: flex; align-items: center; gap: 5px; color: #303034; font-size: 12px; }
+  .model-mark { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 5px; color: #fff; background: #3b83e4; font-size: 10px; }
+  .send { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #d7d7da; font-size: 17px; }
+  .chat-status { height: 23px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 17px; color: #77777c; border-top: 1px solid #f0f0f1; background: #fafafa; font-size: 10px; }
+  .chat-status .device { display: flex; gap: 14px; }
+  .planpane { min-width: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--sidebar); border-left: 1px solid var(--line); }
+  .plan-tabs { height: 44px; flex: none; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-bottom: 1px solid var(--line); }
+  .plan-tab { height: 29px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 8px; color: #343438; background: #e4e4e6; font-size: 12px; font-weight: 650; }
+  .plan-tab .file { color: #68686d; font-size: 14px; }
+  .plan-tab.inactive { padding: 0 7px; background: transparent; color: #737378; font-size: 17px; }
+  .plan-top { flex: none; padding: 15px 15px 10px; }
+  .plan-title-row { display: flex; align-items: center; gap: 7px; }
+  .plan-title-row .back { font-size: 19px; color: #626267; }
+  .plan-heading { font-size: 15px; font-weight: 700; }
+  .plan-path { margin-top: 4px; color: var(--muted); font-size: 10px; }
+  .plan-wrap { min-height: 0; flex: 1; padding: 0 13px 10px; }
+  .plan-card { height: 100%; padding: 13px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.025); }
+  .plan-card-head { display: flex; align-items: center; justify-content: space-between; color: var(--sub); font-size: 10px; }
+  .plan-card-head strong { color: var(--text); font-size: 12px; }
+  .plan-status { margin-top: 10px; padding-bottom: 10px; border-bottom: 1px solid #efeff1; color: var(--sub); font-size: 10px; }
+  .plan-status b { color: var(--green); font-weight: 650; }
+  .plan-row { min-height: 68px; margin-top: 8px; padding: 8px 8px 7px; border: 1px solid transparent; border-radius: 8px; background: #fafafa; }
+  .plan-row.current { border-color: #d5e5ff; background: #f3f8ff; }
+  .plan-row.waiting { border-color: #ffd8cf; background: #fff5f3; }
+  .plan-row-head { display: flex; align-items: center; gap: 5px; }
+  .plan-row .state { width: 35px; flex: none; color: var(--muted); font: 700 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
+  .plan-row .state.working { color: var(--orange); }
+  .plan-row .state.question { color: var(--blue); }
+  .plan-row .state.done { color: var(--green); }
+  .plan-row .state.human { color: var(--red); }
+  .small-tag { padding: 2px 4px; border-radius: 4px; color: var(--blue); background: var(--blue-soft); font-size: 8px; font-weight: 650; white-space: nowrap; }
+  .small-tag.machine { color: var(--green); background: var(--green-soft); }
+  .small-tag.review { color: var(--purple); background: var(--purple-soft); }
+  .small-tag.human { color: var(--red); background: var(--red-soft); }
+  .plan-row-name { margin-top: 5px; font-size: 11px; font-weight: 650; line-height: 15px; }
+  .plan-row-expect { margin-top: 2px; color: var(--sub); font-size: 9px; line-height: 13px; }
+  .queue-box { flex: none; margin: 0 13px 10px; padding: 10px 12px 9px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .queue-box-head { display: flex; justify-content: space-between; color: var(--sub); font-size: 10px; }
+  .queue-box-head b { color: var(--text); font-size: 11px; }
+  .queue-pointer { margin-top: 7px; color: var(--blue); font: 650 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .queue-clean { margin-top: 5px; color: var(--green); font-size: 10px; }
+  .queue-clean .mono { color: var(--sub); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
   .nowrap { white-space: nowrap; }
 </style>
 </head>
 <body>
-<main class="canvas"><section class="window">
+<main class="app">
   <header class="titlebar">
-    <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
-    <div class="title" id="appTitle">justplan · Orca Bot 总控工作台</div>
-    <div class="scene-meta" id="sceneMeta">LIVE · scene 1 / 5</div>
+    <div class="title-left">
+      <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+      <strong class="brand">Orca</strong><span class="mini-toggle"></span>
+      <div class="nav-arrows"><span>←</span><span>→</span></div>
+    </div>
+    <div class="main-tab"><span class="avatar">👾</span><span id="topChat">主聊天</span><span class="plus">＋</span></div>
+    <div class="top-right"><span class="home-tab"><span>⌂</span><b id="homeLabel">主页</b><span class="badge">1</span></span><span>♧</span><span>▱</span><span>♧</span><span>◧</span><span class="window-mark"></span></div>
   </header>
   <div class="body">
-    <section class="panel">
-      <header class="panel-head">
-        <div class="head-left"><span class="live-chip" id="planChip">LIVE</span><span class="filename">plans/PLAN.md</span></div>
-        <span class="eyebrow" id="planEyebrow">PROGRESS TREE</span>
-      </header>
-      <div class="plan-main"><div class="plan-card">
-        <div class="plan-title"><strong id="planTitle">阶段 1 · 交付进度</strong><span id="planUpdated">just updated</span></div>
-        <div class="plan-subtitle" id="planSubtitle">状态由验收写入 · 计划与业务提交隔离</div>
-        <div class="tree" id="tree"></div>
-      </div></div>
-      <div class="queue-bar"><div class="queue-label" id="queueLabel">续跑队列 · 当前指针</div><div class="queue-line" id="queueLine"></div></div>
-    </section>
-    <section class="panel">
-      <header class="workbench-head">
-        <div class="workbench-title"><span class="orca-mark">◒</span><div><strong>Orca Bot</strong><span id="workbenchNote">按计划派分 · 闭环验收</span></div></div>
-        <span class="stage-chip" id="stageChip">scope locked</span>
-      </header>
-      <div class="right-main"><div class="scene-card">
-        <div class="scene-banner"><div><div class="scene-number" id="sceneNumber">SCENE 01</div><div class="scene-heading" id="sceneHeading">读取计划，锁定边界</div></div><div class="scene-note" id="sceneNote"></div></div>
-        <div class="conversation" id="conversation"></div>
-      </div></div>
-      <footer class="footer"><span id="footerLeft">plans/ only · no scope drift</span><span id="footerRight" class="good">progress persists</span></footer>
-    </section>
+    <aside class="icon-rail">
+      <span class="rail-icon active">◈</span><span class="rail-icon">♧</span><span class="rail-icon">☷</span><span class="rail-icon">◫</span><span class="rail-icon">⋯</span>
+      <span class="rail-spacer"></span><span class="rail-icon">◔</span><span class="rail-avatar">d</span>
+    </aside>
+    <aside class="sidebar">
+      <div class="search"><span class="search-icon">⌕</span><span id="searchText">搜索</span></div>
+      <div class="section-head"><span>Bots</span><span class="section-actions"><span>⌕</span><span>＋</span></span></div>
+      <div class="bot-card"><span class="avatar">👾</span><div><div class="bot-name">dp</div><div class="bot-sub" id="botSub">进行中</div></div></div>
+      <div class="chat-row"><span class="house">⌂</span><b id="mainChatLabel">主聊天</b><span class="count" id="runningCount">1 个运行中 ›</span></div>
+      <div class="person-row"><span class="person-avatar">D</span><div><b>demo</b><br><span>Orca workspace</span></div><span class="time">刚刚</span></div>
+      <div class="section-head project-head"><span id="projectsLabel">项目</span><span class="section-actions">＋</span></div>
+      <div class="project"><span class="project-mark">▰</span><b>demo-app</b><span class="share">⌘</span></div>
+      <div class="branch"><span class="home">⌂</span><span>main</span><span class="branch-time">刚刚</span></div>
+      <div class="worktree" id="treeAuth"><span class="worker-icon codex">◌</span><div class="worktree-copy"><div class="worktree-name">step-1-1-auth</div><div class="worktree-branch">feat/step-1-1-auth</div></div><span class="spinner">◔</span></div>
+      <div class="worktree" id="treeErrors"><span class="worker-icon codex" id="errorsWorker">◌</span><div class="worktree-copy"><div class="worktree-name">step-1-2-errors</div><div class="worktree-branch">feat/step-1-2-errors</div></div><span class="spinner" id="errorsSpinner">◔</span></div>
+    </aside>
+    <main class="chat">
+      <div class="chat-head"><div class="chat-tab"><span class="avatar">👾</span><span id="chatTabLabel">主聊天</span></div><span class="chat-add">＋</span><div class="chat-tools"><span>▧</span><span>⌗</span><span>⚙</span></div></div>
+      <div class="messages" id="messages"></div>
+      <div class="running-pill" id="runningPill"><span class="grid-mark">▦</span><span id="runningPillText">1 个运行中</span><span class="up">⌃</span></div>
+      <div class="composer"><div class="input-box"><div class="placeholder" id="placeholder">有问题尽管问，@ 或 /</div><div class="input-bottom"><span class="plus">＋</span><span class="shield">♢</span><div class="model"><span class="model-mark">⌁</span><span id="modelName">Gemini Neon 高</span><span>⌄</span></div><span class="send">↑</span></div></div></div>
+      <div class="chat-status"><div class="device"><span>▤ <span id="deviceName">MacBook Pro</span></span><span>▱ dp</span></div><span id="accountName">本地工作区⌄</span></div>
+    </main>
+    <aside class="planpane">
+      <div class="plan-tabs"><span class="plan-tab"><span class="file">▤</span><span id="planTabLabel">plans/PLAN.md</span></span><span class="plan-tab inactive">⌂</span><span class="plan-tab inactive">⚙</span></div>
+      <div class="plan-top"><div class="plan-title-row"><span class="back">‹</span><b id="planPaneTitle">阶段 1 · 交付进度</b></div><div class="plan-path">demo-app / main / plans/PLAN.md</div></div>
+      <div class="plan-wrap"><div class="plan-card"><div class="plan-card-head"><strong id="planCardTitle">进度树</strong><span id="planCardUpdated">刚刚更新</span></div><div class="plan-status"><span id="planStatusText">状态由验收写入</span> · <b id="planStatusValue">计划进行中</b></div><div id="planRows"></div></div></div>
+      <div class="queue-box"><div class="queue-box-head"><b id="queueTitle">续跑队列</b><span id="queueState">当前指针</span></div><div class="queue-pointer" id="queuePointer">1.1 → 1.2 → 1.3</div><div class="queue-clean"><span>●</span> <span id="cleanText">随时接续 · </span><span class="mono">git status: working tree clean</span></div></div>
+    </aside>
   </div>
-</section></main>
+</main>
 <script>
-  const isEnglish = new URLSearchParams(location.search).get('lang') === 'en';
-  const frame = Math.max(0, Number(new URLSearchParams(location.search).get('f') || 0));
+  const params = new URLSearchParams(location.search);
+  const isEnglish = params.get('lang') === 'en';
+  const frame = Math.max(0, Number(params.get('f') || 0));
   const sceneIndex = Math.min(4, Math.floor(frame / 12));
   const local = frame % 12;
   const copy = isEnglish ? {
-    appTitle: 'justplan · Orca Bot control room', planTitle: 'Phase 1 · delivery progress', updated: 'just updated', planSub: 'statuses come from acceptance · plan stays isolated', eyebrow: 'PROGRESS TREE', queue: 'resume queue · pointer', note: 'dispatch by plan · close the loop', footerScope: 'plans/ only · no scope drift', persist: 'progress persists', paused: 'paused for human action', live: 'live', scene: 'scene',
+    topChat: 'Main chat', search: 'Search', mainChat: 'Main chat', projects: 'Projects', botSub: ['Running', '1 running ›', '1 running ›', '1 running ›', '1 needs you'][sceneIndex], running: ['1 running', '1 running', '1 running', '1 running', 'No running task'][sceneIndex], model: 'Gemini Neon High', device: 'MacBook Pro', account: 'Local workspace⌄', planTab: 'plans/PLAN.md', planTitle: 'Phase 1 · delivery progress', path: 'demo-app / main / plans/PLAN.md', tree: 'Progress tree', updated: 'just updated', statusText: 'status comes from acceptance', statusValue: sceneIndex === 4 ? 'paused' : 'in progress', queue: 'resume queue', pointer: sceneIndex === 4 ? '1.3 · waiting for you' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? 'resume any time · ' : 'plans stay local · ', placeholder: 'Ask anything, @ or /', main: 'Main chat',
     rows: [
-      { id: '1.1', tags: [['AI', 'ai'], ['machine check', 'machine']], kind: 'ai', name: 'Complete auth + unit tests', expect: 'expected · all unit tests green' },
-      { id: '1.2', tags: [['AI', 'ai'], ['review', 'review']], kind: 'review', name: 'Harden errors + observability', expect: 'expected · independent review clear' },
-      { id: '1.3', tags: [['human', 'human']], kind: 'human', name: 'Configure production secret + release', expect: 'expected · continue after human approval' }
+      ['Complete auth + unit tests', 'expected · all unit tests green', [['AI', 'ai'], ['machine check', 'machine']]],
+      ['Harden errors + observability', 'expected · independent review clear', [['AI', 'ai'], ['review acceptance', 'review']]],
+      ['Configure production secret + release', 'expected · continue after human approval', [['Human', 'human']]]
     ],
     scenes: [
-      { heading: 'Read the plan, lock the boundary', note: 'The bot reads the small progress tree and keeps the next steps visible.', user: 'Advance phase 1 from `plans/PLAN.md`', bot: '<strong>Plan loaded.</strong> Scope is locked to phase 1.', actionTitle: 'Resume queue', actionKicker: 'BOUNDARY', actionBody: '<span class="mono">1.1 → 1.2 → 1.3</span><br>Only the next planned step can run.' },
-      { heading: 'Dispatch one execution Worker', note: 'Codex receives one brief and read-only access to plans/.', user: 'Run the next step', bot: '<strong>Dispatching one step.</strong> No parallel drift.', actionTitle: 'Step 1.1 · execution brief', actionKicker: 'CODEX', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> read <span class="mono">plans/</span> only<br>auth guard + unit tests · report evidence', result: '<span class="mono">pytest 14 passed</span> · evidence attached' },
-      { heading: 'Accept, then auto-dispatch 1.2', note: 'Independent checks write the mark. The queue advances immediately.', user: 'Check the 1.1 evidence', bot: '<strong>Acceptance passed.</strong> The bot writes the receipt before moving on.', actionTitle: 'Independent check', actionKicker: 'ACCEPTED', actionBody: '<span class="green-text">✓ pytest 14 passed</span><br><span class="mono">1.1</span> is now complete', result: '<span class="mono">next → 1.2</span> · dispatching codex' },
-      { heading: 'Close the third-party review loop', note: 'Codex submits evidence, then Claude reviews the same step read-only.', user: 'Submit 1.2 evidence', bot: '<strong>Evidence received.</strong> Requesting a separate read-only review.', actionTitle: 'Review handoff', actionKicker: 'INDEPENDENT', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> evidence attached<br><span class="worker claude"><i class="worker-dot"></i>claude</span> read-only review', result: '<span class="green-text">✓ review clear</span> · 1.2 accepted · next 1.3' },
-      { heading: 'Dock gracefully at a human step', note: 'The plan pauses cleanly and keeps the context ready for a later resume.', user: 'Continue the queue', bot: '<strong>Human approval required.</strong> The bot pauses at the boundary.', actionTitle: 'Step 1.3 · approval gate', actionKicker: 'HUMAN', actionBody: '<span class="yellow-text">⏸ configure production secret + release</span><br>Approve when ready · nothing is lost', result: '<span class="mono">git status</span> · <span class="green-text">working tree clean</span>' }
+      { title: 'Read the plan, lock the queue', user: 'Advance phase 1 from plans/PLAN.md', status: 'running', cardTitle: 'Queue locked', cardDetail: '1.1 → 1.2 → 1.3', copy: 'The plan is loaded. Codex gets one step and read-only access to plans/.', work: 'Working 12s ›', badge: 'RUNNING' },
+      { title: 'Return [?] evidence and wait for acceptance', user: 'Continue 1.1', status: 'pending', cardTitle: 'Step 1.1 · evidence received', cardDetail: 'pytest 14 passed · stays [?] until accepted', copy: 'Codex returned the evidence. The bot does not self-mark [x].', work: 'Worked 12s ›', badge: 'WAITING' },
+      { title: 'Accept [x] and auto-dispatch 1.2', user: 'Accept the 1.1 evidence', status: 'done', cardTitle: 'Step 1.1 · accepted', cardDetail: 'pytest 14 passed · next 1.2', copy: 'Machine acceptance wrote [x]. The queue moved and Codex received 1.2.', work: 'Worked 12s ›', badge: 'ACCEPTED' },
+      { title: 'Close the independent review loop for 1.2', user: 'Submit 1.2 evidence', status: local >= 8 ? 'done' : 'pending', cardTitle: local >= 8 ? 'Step 1.2 · accepted' : 'Step 1.2 · evidence received', cardDetail: local >= 8 ? 'Claude review clear · next 1.3' : 'Codex evidence attached · review requested', copy: local >= 8 ? 'Claude finished the read-only review. Step 1.2 is [x].' : 'Codex returned [?]. The bot handed the same step to Claude for review.', work: 'Worked 12s ›', badge: local >= 8 ? 'ACCEPTED' : 'REVIEW' },
+      { title: 'Dock gracefully at [Human]', user: 'Continue the resume queue', status: 'need', cardTitle: 'Step 1.3 · approval needed', cardDetail: 'Configure production secret and confirm release', copy: 'A human step is next. The bot pauses cleanly and keeps the queue ready.', work: 'Worked 12s ›', badge: 'NEEDS YOU' }
     ]
   } : {
-    appTitle: 'justplan · Orca Bot 总控工作台', planTitle: '阶段 1 · 交付进度', updated: '刚刚更新', planSub: '状态由验收写入 · 计划与业务提交隔离', eyebrow: '进度树', queue: '续跑队列 · 当前指针', note: '按计划派分 · 闭环验收', footerScope: '只读 plans/ · 不越界', persist: '进度持续保留', paused: '已停靠，等待人工操作', live: '实时', scene: '幕',
+    topChat: '主聊天', search: '搜索', mainChat: '主聊天', projects: '项目', botSub: ['进行中', '1 个运行中 ›', '1 个运行中 ›', '1 个运行中 ›', '1 个需要你'][sceneIndex], running: ['1 个运行中', '1 个运行中', '1 个运行中', '1 个运行中', '无运行任务'][sceneIndex], model: 'Gemini Neon 高', device: 'MacBook Pro', account: '本地工作区⌄', planTab: 'plans/PLAN.md', planTitle: '阶段 1 · 交付进度', path: 'demo-app / main / plans/PLAN.md', tree: '进度树', updated: '刚刚更新', statusText: '状态由验收写入', statusValue: sceneIndex === 4 ? '已停靠' : '计划进行中', queue: '续跑队列', pointer: sceneIndex === 4 ? '1.3 · 等待你处理' : sceneIndex === 2 ? '1.1 ✓ → 1.2 → 1.3' : sceneIndex === 3 && local >= 8 ? '1.1 ✓ → 1.2 ✓ → 1.3' : '1.1 → 1.2 → 1.3', clean: sceneIndex === 4 ? '随时接续 · ' : '计划留在本地 · ', placeholder: '有问题尽管问，@ 或 /', main: '主聊天',
     rows: [
-      { id: '1.1', tags: [['AI', 'ai'], ['机检验收', 'machine']], kind: 'ai', name: '补齐接口鉴权与单测', expect: '预期 · 单测全绿' },
-      { id: '1.2', tags: [['AI', 'ai'], ['评审验收', 'review']], kind: 'review', name: '梳理错误处理与日志', expect: '预期 · 独立评审无阻塞' },
-      { id: '1.3', tags: [['人工', 'human']], kind: 'human', name: '配置生产密钥并发布', expect: '预期 · 人工确认后继续' }
+      ['补齐接口鉴权与单测', '预期 · 单测全绿', [['AI', 'ai'], ['机检验收', 'machine']]],
+      ['梳理错误处理与日志', '预期 · 独立评审无阻塞', [['AI', 'ai'], ['评审验收', 'review']]],
+      ['配置生产密钥并发布', '预期 · 人工确认后继续', [['人工', 'human']]]
     ],
     scenes: [
-      { heading: '读取计划，锁定边界', note: '轻量进度树先把预期与续跑顺序讲清楚。', user: '按 `plans/PLAN.md` 推进阶段 1', bot: '<strong>计划已读取。</strong> 本次范围锁定在阶段 1。', actionTitle: '续跑队列', actionKicker: '边界已锁定', actionBody: '<span class="mono">1.1 → 1.2 → 1.3</span><br>只允许执行队列中的下一步。' },
-      { heading: '只派一个执行 Worker', note: 'Codex 只拿到单步简报与 plans/ 只读权限。', user: '执行队列下一步', bot: '<strong>只分派一个步骤。</strong> 不并行越界。', actionTitle: '步骤 1.1 · 执行简报', actionKicker: 'CODEX', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> 只读 <span class="mono">plans/</span><br>补鉴权与单测 · 回报证据', result: '<span class="mono">pytest 14 passed</span> · 证据已回报' },
-      { heading: '独立验收，自动续跑', note: '校验结果写入进度树，队列随后自动推进。', user: '验收 1.1 证据', bot: '<strong>独立校验通过。</strong> 先留痕，再推进下一项。', actionTitle: '独立校验', actionKicker: '验收通过', actionBody: '<span class="green-text">✓ pytest 14 passed</span><br><span class="mono">1.1</span> 已由验收写入完成', result: '<span class="mono">下一项 → 1.2</span> · 正在派给 codex' },
-      { heading: '第三方评审闭环', note: 'Codex 提交证据，再由 Claude 独立只读评审同一步。', user: '提交 1.2 证据', bot: '<strong>证据已收到。</strong> 发起独立只读评审。', actionTitle: '评审交接', actionKicker: '独立验收', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> 证据已附<br><span class="worker claude"><i class="worker-dot"></i>claude</span> 只读评审中', result: '<span class="green-text">✓ 评审无阻塞</span> · 1.2 已通过 · 下一项 1.3' },
-      { heading: '遇到人工步骤，优雅停靠', note: '计划在边界处暂停，随时可以继续，进度不会丢失。', user: '继续续跑队列', bot: '<strong>需要人工确认。</strong> Orca Bot 在边界处自动暂停。', actionTitle: '步骤 1.3 · 审批闸门', actionKicker: '人工', actionBody: '<span class="yellow-text">⏸ 配置生产密钥并发布</span><br>准备好后批准 · 进度不会丢失', result: '<span class="mono">git status</span> · <span class="green-text">working tree clean</span>' }
+      { title: '读取计划，锁定队列', user: '按 plans/PLAN.md 推进阶段 1', status: 'running', cardTitle: '续跑队列已锁定', cardDetail: '1.1 → 1.2 → 1.3', copy: '计划已读取。只给 Codex 一个步骤与 plans/ 只读权限。', work: '工作了 12s ›', badge: '进行中' },
+      { title: '交 [?] 证据，等待验收', user: '继续执行 1.1', status: 'pending', cardTitle: '步骤 1.1 · 已收到证据', cardDetail: 'pytest 14 passed · 验收前保持 [?]', copy: 'Codex 已交回证据。主控不会自己把它标成 [x]。', work: '工作了 12s ›', badge: '待验收' },
+      { title: '验收通过 [x]，自动分派 1.2', user: '验收 1.1 的证据', status: 'done', cardTitle: '步骤 1.1 · 已完成', cardDetail: 'pytest 14 passed · 下一项 1.2', copy: '机检验收写入 [x]。队列已推进，Codex 收到 1.2。', work: '工作了 12s ›', badge: '已完成' },
+      { title: '独立评审闭环 1.2', user: '提交 1.2 证据', status: local >= 8 ? 'done' : 'pending', cardTitle: local >= 8 ? '步骤 1.2 · 已完成' : '步骤 1.2 · 已收到证据', cardDetail: local >= 8 ? 'Claude 评审无阻塞 · 下一项 1.3' : 'Codex 证据已附 · 已请求独立评审', copy: local >= 8 ? 'Claude 已完成只读评审。步骤 1.2 标为 [x]。' : 'Codex 已交回 [?]。主控把同一步交给 Claude 独立评审。', work: '工作了 12s ›', badge: local >= 8 ? '已完成' : '评审中' },
+      { title: '遇 [人工] 优雅停靠', user: '继续续跑队列', status: 'need', cardTitle: '步骤 1.3 · 需要你', cardDetail: '配置生产密钥并确认发布', copy: '下一步需要人工操作。主控已干净停靠，队列随时可接续。', work: '工作了 12s ›', badge: '需要你' }
     ]
   };
   const scene = copy.scenes[sceneIndex];
-  const statuses = [
-    ['todo', 'todo', 'todo'],
-    [local >= 7 ? 'question' : 'working', 'todo', 'todo'],
-    [local >= 3 ? 'done' : 'question', local >= 6 ? 'working' : 'todo', 'todo'],
-    ['done', local >= 8 ? 'done' : (local >= 3 ? 'working' : 'question'), 'todo'],
-    ['done', 'done', 'working']
-  ][sceneIndex];
-  const currentId = sceneIndex === 0 ? '1.1' : sceneIndex === 1 ? '1.1' : sceneIndex === 2 ? (local >= 6 ? '1.2' : '1.1') : sceneIndex === 3 ? (local >= 8 ? '1.3' : '1.2') : '1.3';
-  const statusText = { todo: '[ ]', working: '[~]', question: '[?]', done: '[x]' };
-  const statusLabel = { todo: 'todo', working: 'working', question: 'needs acceptance', done: 'accepted' };
-  const tree = document.getElementById('tree');
-  copy.rows.forEach((row, i) => {
-    const status = statuses[i];
-    const human = row.kind === 'human';
+  const statusRows = sceneIndex === 0 ? ['working', 'todo', 'todo'] : sceneIndex === 1 ? ['question', 'todo', 'todo'] : sceneIndex === 2 ? ['done', 'working', 'todo'] : sceneIndex === 3 ? (local >= 8 ? ['done', 'done', 'human'] : ['done', 'question', 'todo']) : ['done', 'done', 'human'];
+  const currentRow = sceneIndex === 0 ? '1.1' : sceneIndex === 1 ? '1.1' : sceneIndex === 2 ? (local >= 6 ? '1.2' : '1.1') : sceneIndex === 3 ? (local >= 8 ? '1.3' : '1.2') : '1.3';
+  const statusText = { todo: '[ ]', working: '[~]', question: '[?]', done: '[x]', human: '[人工]' };
+  const planRows = document.getElementById('planRows');
+  copy.rows.forEach((row, index) => {
+    const state = statusRows[index];
     const div = document.createElement('div');
-    div.className = `row ${currentId === row.id ? (human ? 'waiting' : 'current') : ''}`;
-    div.setAttribute('aria-label', `${row.id} ${statusLabel[status]}`);
-    const tags = row.tags.map(([label, kind]) => `<span class="tag ${kind}">${label}</span>`).join('');
-    div.innerHTML = `<div class="row-head"><span class="status ${status}">${statusText[status]}</span><span class="step-id">${row.id}</span>${tags}</div><div class="step-name">${row.name}</div><div class="step-expect">${row.expect}</div>`;
-    tree.appendChild(div);
+    div.className = `plan-row ${currentRow === ['1.1','1.2','1.3'][index] ? (state === 'human' ? 'waiting' : 'current') : ''}`;
+    const tags = row[2].map(([label, kind]) => `<span class="small-tag ${kind}">${label}</span>`).join('');
+    div.innerHTML = `<div class="plan-row-head"><span class="state ${state}">${statusText[state]}</span>${tags}</div><div class="plan-row-name">${['1.1','1.2','1.3'][index]} ${row[0]}</div><div class="plan-row-expect">${row[1]}</div>`;
+    planRows.appendChild(div);
   });
-  const q = document.getElementById('queueLine');
-  const queueState = sceneIndex === 0 ? ['active','todo','todo'] : sceneIndex === 1 ? ['active','todo','todo'] : sceneIndex === 2 ? (local >= 6 ? ['done','active','todo'] : ['active','todo','todo']) : sceneIndex === 3 ? (local >= 8 ? ['done','done','active'] : ['done','active','todo']) : ['done','done','active'];
-  q.innerHTML = ['1.1','1.2','1.3'].map((n, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="queue-step ${queueState[i]}">${n}</span>`).join('');
-  document.getElementById('appTitle').textContent = copy.appTitle;
-  document.getElementById('sceneMeta').textContent = `${copy.live.toUpperCase()} · ${copy.scene} ${sceneIndex + 1} / 5`;
-  document.getElementById('planChip').textContent = copy.live;
-  document.getElementById('planTitle').textContent = copy.planTitle;
-  document.getElementById('planUpdated').textContent = copy.updated;
-  document.getElementById('planSubtitle').textContent = copy.planSub;
-  document.getElementById('planEyebrow').textContent = copy.eyebrow;
-  document.getElementById('queueLabel').textContent = copy.queue;
-  document.getElementById('workbenchNote').textContent = copy.note;
-  document.getElementById('footerLeft').textContent = copy.footerScope;
-  document.getElementById('footerRight').textContent = sceneIndex === 4 ? copy.paused : copy.persist;
-  document.getElementById('footerRight').className = sceneIndex === 4 ? 'pause' : 'good';
-  document.getElementById('sceneNumber').textContent = `${copy.scene.toUpperCase()} ${String(sceneIndex + 1).padStart(2, '0')}`;
-  document.getElementById('sceneHeading').textContent = scene.heading;
-  document.getElementById('sceneNote').textContent = scene.note;
-  const stage = sceneIndex === 0 ? (isEnglish ? 'scope locked' : '范围已锁定') : sceneIndex === 1 ? (local >= 7 ? (isEnglish ? 'evidence received' : '已收到证据') : (isEnglish ? 'dispatching' : '正在分派')) : sceneIndex === 2 ? (local >= 6 ? (isEnglish ? 'queue advancing' : '队列推进中') : (isEnglish ? 'checking' : '独立校验中')) : sceneIndex === 3 ? (local >= 8 ? (isEnglish ? 'review accepted' : '评审已通过') : (isEnglish ? 'third-party review' : '第三方评审')) : (isEnglish ? 'human gate' : '人工闸门');
-  document.getElementById('stageChip').textContent = stage;
-  const c = document.getElementById('conversation');
-  let html = `<div class="bubble user">${scene.user}</div>`;
-  if (sceneIndex === 0) {
-    html += `<div class="bubble bot">${scene.bot}</div>`;
-    if (local >= 3) html += `<div class="action blue"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
-    if (local >= 8) html += `<div class="bubble bot"><span class="ok">✓ ${isEnglish ? 'No scope drift.' : '不越界，准备执行 1.1。'}</span></div>`;
-  } else if (sceneIndex === 1) {
-    html += `<div class="bubble bot">${scene.bot}</div>`;
-    if (local >= 2) html += `<div class="action blue"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
-    if (local >= 7) html += `<div class="action yellow"><div class="action-head"><span class="action-title">${isEnglish ? 'Worker report' : 'Worker 回报'}</span><span class="action-kicker">${isEnglish ? 'PENDING ACCEPTANCE' : '待验收'}</span></div><div class="action-body">${scene.result}<br><span class="yellow-text">${isEnglish ? 'Mark stays [?] until Orca Bot accepts it.' : '未经过 Orca Bot 验收，保持 [?]。'}</span></div></div>`;
-  } else if (sceneIndex === 2) {
-    html += `<div class="bubble bot">${scene.bot}</div>`;
-    if (local >= 2) html += `<div class="action green"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
-    if (local >= 6) html += `<div class="action blue"><div class="action-head"><span class="action-title">${isEnglish ? 'Automatic continuation' : '自动续跑'}</span><span class="action-kicker">${isEnglish ? 'NEXT IN QUEUE' : '队列下一项'}</span></div><div class="action-body">${scene.result}<br><span class="worker codex"><i class="worker-dot"></i>codex</span>${isEnglish ? ' receives only 1.2' : ' 只接收 1.2 简报'}</div></div>`;
-  } else if (sceneIndex === 3) {
-    html += `<div class="bubble bot">${scene.bot}</div>`;
-    if (local >= 2) html += `<div class="action purple"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
-    if (local >= 8) html += `<div class="action green"><div class="action-head"><span class="action-title">${isEnglish ? 'Receipt written' : '验收留痕'}</span><span class="action-kicker">${isEnglish ? 'ACCEPTED' : '已通过'}</span></div><div class="action-body">${scene.result}</div></div>`;
-  } else {
-    html += `<div class="bubble bot">${scene.bot}</div>`;
-    if (local >= 2) html += `<div class="action yellow"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
-    if (local >= 7) html += `<div class="action green"><div class="action-head"><span class="action-title">${isEnglish ? 'Workspace receipt' : '工作区留痕'}</span><span class="action-kicker">${isEnglish ? 'SAFE TO RESUME' : '可随时继续'}</span></div><div class="action-body">${scene.result}<br><span class="green-text">${isEnglish ? 'Resume later · context is preserved.' : '随时继续 · 上下文完整保留。'}</span></div>`;
+  document.documentElement.lang = isEnglish ? 'en' : 'zh-CN';
+  document.getElementById('topChat').textContent = copy.topChat;
+  document.getElementById('searchText').textContent = copy.search;
+  document.getElementById('mainChatLabel').textContent = copy.mainChat;
+  document.getElementById('projectsLabel').textContent = copy.projects;
+  document.getElementById('botSub').textContent = copy.botSub;
+  document.getElementById('runningCount').textContent = copy.botSub[sceneIndex === 4 ? 4 : sceneIndex >= 1 ? 1 : 0];
+  document.getElementById('chatTabLabel').textContent = copy.main;
+  document.getElementById('runningPillText').textContent = copy.running;
+  document.getElementById('runningPill').style.display = sceneIndex === 4 ? 'none' : 'flex';
+  document.getElementById('modelName').textContent = copy.model;
+  document.getElementById('deviceName').textContent = copy.device;
+  document.getElementById('accountName').textContent = copy.account;
+  document.getElementById('placeholder').textContent = copy.placeholder;
+  document.getElementById('planTabLabel').textContent = copy.planTab;
+  document.getElementById('planPaneTitle').textContent = copy.planTitle;
+  document.querySelector('.plan-path').textContent = copy.path;
+  document.getElementById('planCardTitle').textContent = copy.tree;
+  document.getElementById('planCardUpdated').textContent = copy.updated;
+  document.getElementById('planStatusText').textContent = copy.statusText;
+  document.getElementById('planStatusValue').textContent = copy.statusValue;
+  document.getElementById('queueTitle').textContent = copy.queue;
+  document.getElementById('queuePointer').textContent = copy.pointer;
+  document.getElementById('cleanText').textContent = copy.clean;
+  document.getElementById('treeAuth').classList.toggle('visible', sceneIndex >= 0);
+  document.getElementById('treeAuth').classList.toggle('current', sceneIndex === 0 || sceneIndex === 1);
+  document.getElementById('treeAuth').querySelector('.spinner').style.display = sceneIndex >= 2 ? 'none' : 'inline';
+  if (sceneIndex >= 2) document.getElementById('treeAuth').insertAdjacentHTML('beforeend', '<span class="worktree-time">2分钟</span><span class="bot-badge">👾</span>');
+  document.getElementById('treeErrors').classList.toggle('visible', sceneIndex >= 2);
+  document.getElementById('treeErrors').classList.toggle('current', sceneIndex === 2 || (sceneIndex === 3 && local < 8));
+  if (sceneIndex >= 3) {
+    const reviewed = sceneIndex > 3 || local >= 8;
+    document.getElementById('errorsWorker').className = `worker-icon ${reviewed ? 'claude' : 'codex'}`;
+    document.getElementById('errorsWorker').textContent = reviewed ? '*' : '◌';
   }
-  html += `<div class="receipt"><span class="live">${isEnglish ? 'event log updated' : '事件日志已更新'}</span><span>${isEnglish ? 'Orca Bot · justplan' : 'Orca Bot · justplan'}</span></div>`;
-  c.innerHTML = html;
+  if (sceneIndex > 3 || (sceneIndex === 3 && local >= 8)) document.getElementById('errorsSpinner').style.display = 'none';
+  const messages = document.getElementById('messages');
+  const statusClass = scene.status;
+  const statusLabels = isEnglish ? {running: 'Running', pending: 'Needs acceptance', done: 'Completed', need: 'Needs you'} : {running: '进行中', pending: '待验收', done: '已完成', need: '需要你'};
+  const cardDetails = scene.cardDetail;
+  messages.innerHTML = `<div class="user-bubble">${scene.user}</div><div class="bot-message"><span class="avatar">👾</span><div class="bot-body"><div class="workbar">${scene.work}<span class="chev">›</span></div><div class="status-card"><div class="status-line"><span class="status-dot ${statusClass}">●</span><span class="status-label">${statusLabels[statusClass]}</span><span class="external">↗</span></div><div class="status-title">${scene.cardTitle}</div><div class="status-detail">${cardDetails}</div></div><p class="bot-copy">${scene.copy}</p></div></div>`;
 </script>
 </body>
 </html>
