@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.png" alt="justplan 运行中：左侧是 plans/PROGRESS.md 进度树，右侧 Agent 停在人工步骤等待确认" width="100%" />
+  <img src="assets/hero.png" alt="sub2api Kubernetes 多副本改造与上线部署：左栏是直接让 AI 写出的冗长实现细节，右栏是 justplan 的三阶段二级进度树、子计划指针与 AI、机检验收、评审验收、人工分工" width="100%" />
 </p>
 
-上图是 `justplan` 跑到一半的样子。左边是一份纯 Markdown 的进度树，右边是 Agent——它停在 `2.2` 等你核对，因为这一步只有你能判断。
+上图以 `sub2api` 的 Kubernetes 多副本改造与上线部署为例：左栏是直接让 AI 写出的冗长实现细节长文，右栏是 `justplan` 清晰可控的三阶段二级进度树，带有子计划指针，以及 `[AI]`、`[机检验收]`、`[评审验收]`、`[人工]` 分工。
 
 ---
 
@@ -289,7 +289,7 @@ Agent 做完一步会标 `[?]` 并附上证据。未打放权标签的叶需你�
 justplan/
 ├── .claude-plugin/               # Claude Code 插件与市场清单（plugin.json、marketplace.json、icon.png）
 ├── assets/                       # README 配图及 HTML 源文件
-│   ├── hero.png / hero.en.png
+│   ├── hero.png / hero.en.png       # sub2api Kubernetes 多副本计划方式对比图
 │   ├── git-isolation.png / git-isolation.en.png
 │   └── src/                       # hero.html、hero.en.html、git-isolation.html、git-isolation.en.html
 ├── skills/                       # 中文技能（默认）

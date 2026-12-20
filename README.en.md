@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.en.png" alt="justplan mid-run: the plans/PROGRESS.md progress tree on the left, the Agent paused at a human step on the right" width="100%" />
+  <img src="assets/hero.en.png" alt="sub2api Kubernetes multi-replica migration and rollout: a verbose raw AI implementation plan on the left versus justplan's controllable three-stage, two-level progress tree with sub-plan pointers and AI, auto-check, review-accept, and Human ownership on the right" width="100%" />
 </p>
 
-The image above is `justplan` halfway through a run. On the left is a progress tree in plain Markdown; on the right is the Agent — paused at `2.2` waiting for your check, because only you can judge that step.
+The image above uses a `sub2api` Kubernetes multi-replica migration and rollout as its example. The left is a long raw AI implementation plan; the right is `justplan`'s clear three-stage, two-level tree with sub-plan pointers and `[AI]`, `[auto-check]`, `[review-accept]`, and `[Human]` ownership.
 
 ---
 
@@ -288,7 +288,7 @@ If you often bypass `justplan-run` and call bare `/swarm` directly, you can opti
 justplan/
 ├── .claude-plugin/                    # Claude Code plugin & marketplace manifests (plugin.json, marketplace.json, icon.png)
 ├── assets/                            # README images and their HTML sources
-│   ├── hero.png / hero.en.png
+│   ├── hero.png / hero.en.png             # sub2api Kubernetes multi-replica planning comparison
 │   ├── git-isolation.png / git-isolation.en.png
 │   └── src/                           # hero.html, hero.en.html, git-isolation.html, git-isolation.en.html
 ├── skills/                            # Chinese skills (default)

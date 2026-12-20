@@ -2,251 +2,193 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>justplan hero</title>
+<title>justplan · planning comparison</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
   body {
-    width: 1280px; height: 650px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-
   .canvas {
-    width: 1280px; height: 650px;
-    padding: 48px 52px;
+    width: 1280px; height: 800px; padding: 30px 38px;
     background:
       radial-gradient(860px 500px at 2% 0%, #DDE5FB 0%, rgba(221,229,251,0) 70%),
       radial-gradient(800px 520px at 100% 100%, #D8F0E4 0%, rgba(216,240,228,0) 70%),
       linear-gradient(180deg, #F6F8FC 0%, #EDEFF6 100%);
   }
-
   .win {
-    height: 100%;
-    display: flex; flex-direction: column;
-    border-radius: 14px;
-    background: #0D1117;
-    box-shadow:
-      0 0 0 1px rgba(13,17,23,.12),
-      0 32px 72px -20px rgba(22,32,66,.36),
-      0 8px 20px rgba(22,32,66,.08);
-    overflow: hidden;
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    border-radius: 14px; overflow: hidden; background: #0D1117;
+    box-shadow: 0 0 0 1px rgba(13,17,23,.12), 0 32px 72px -20px rgba(22,32,66,.36), 0 8px 20px rgba(22,32,66,.08);
   }
-
-  /* ---------- title bar ---------- */
   .titlebar {
-    height: 46px; flex: none;
-    display: flex; align-items: stretch;
-    padding-left: 18px;
-    background: #161B22;
-    border-bottom: 1px solid #21262D;
+    height: 52px; flex: none; display: grid; grid-template-columns: 180px 1fr 180px; align-items: center;
+    padding: 0 18px; background: #161B22; border-bottom: 1px solid #21262D;
   }
-  .lights { display: flex; align-items: center; gap: 8px; margin-right: 22px; }
+  .lights { display: flex; align-items: center; gap: 8px; }
   .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
-  .tab {
-    display: flex; align-items: center; gap: 8px;
-    padding: 0 15px;
-    font-size: 13px; color: #7D8590;
-    border-left: 1px solid #21262D;
-  }
-  .tab.active { background: #0D1117; color: #E6EDF3; box-shadow: inset 0 2px 0 #58A6FF; }
-  .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: #30363D; }
-  .tab.active .dot { background: #58A6FF; }
-
-  /* ---------- body ---------- */
-  .body { flex: 1; display: grid; grid-template-columns: 640px 1fr; min-height: 0; }
-
-  .editor {
-    display: flex;
-    border-right: 1px solid #21262D;
-    padding-top: 22px;
-  }
-  .gutter {
-    flex: none; width: 58px; padding-right: 18px;
-    text-align: right;
-    font: 12px/34px ui-monospace, "SF Mono", Menlo, monospace;
-    color: #30363D;
-    user-select: none;
-  }
-  .gutter div { height: 34px; }
-  .gutter div.tall { height: 44px; line-height: 44px; }
-  .code {
-    flex: 1;
-    font: 14px/34px ui-monospace, "SF Mono", Menlo, monospace;
-    color: #C9D1D9;
+  .scene-title {
+    justify-self: center; color: #E6EDF3; font-size: 14px; font-weight: 600; letter-spacing: .15px;
     white-space: nowrap;
   }
-  .code > div { height: 34px; white-space: pre; }
-  .code > div.tall { height: 44px; line-height: 44px; font-size: 20px; font-weight: 600; color: #F0F6FC; letter-spacing: .2px; }
-  .code > div.sub { color: #8B949E; }
-  .p  { color: #484F58; }
-  .id { color: #F0F6FC; font-weight: 700; }
-  .dim { color: #8B949E; }
-  .st { font-weight: 700; }
-  .st-x { color: #3FB950; }
-  .st-q { color: #58A6FF; }
-  .st-t { color: #E3B341; }
-  .st-n { color: #6E7681; }
-  .tag {
-    font-size: 11.5px; line-height: 19px;
-    padding: 1px 6px 2px; border-radius: 5px;
-    vertical-align: 1px;
+  .scene-meta { justify-self: end; color: #7D8590; font: 11.5px ui-monospace, "SF Mono", Menlo, monospace; }
+  .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 47% 53%; }
+  .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1px solid #21262D; }
+  .panel-head {
+    height: 70px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 22px; background: #11161D; border-bottom: 1px solid #1C222B;
   }
+  .head-left, .head-right { min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .head-right { justify-content: flex-end; }
+  .badge {
+    flex: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; line-height: 16px; font-weight: 650; white-space: nowrap;
+  }
+  .badge.raw { color: #FF7B72; background: rgba(248,81,73,.12); box-shadow: inset 0 0 0 1px rgba(248,81,73,.28); }
+  .badge.plan { color: #56D364; background: rgba(63,185,80,.13); box-shadow: inset 0 0 0 1px rgba(63,185,80,.28); }
+  .filename { color: #C9D1D9; font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; }
+  .head-note { color: #7D8590; font-size: 11.5px; white-space: nowrap; }
+  .head-status { color: #79C0FF; font-size: 11.5px; white-space: nowrap; }
+  .main { flex: 1; min-height: 0; }
+  .raw-main { position: relative; overflow: hidden; padding: 16px 20px 14px; background: #0F141B; }
+  .raw-main::after {
+    content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 118px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(15,20,27,0), rgba(15,20,27,.78) 48%, #0F141B 88%);
+  }
+  .raw-lines {
+    color: #8B949E; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: -.12px; opacity: .89; padding-bottom: 70px;
+  }
+  .raw-line { min-height: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .raw-lines .strong { color: #B7C2CC; }
+  .raw-lines .muted { color: #6E7681; }
+  .raw-lines .path { color: #A5D6FF; }
+  .raw-lines .env { color: #D2A8FF; }
+  .raw-lines .yaml { color: #E3B341; }
+  .raw-lines .bad { color: #FF7B72; }
+  .raw-tail { position: absolute; z-index: 3; bottom: 14px; left: 0; right: 0; text-align: center; color: #8B949E; font: 11.5px ui-monospace, "SF Mono", Menlo, monospace; }
+  .progress-main { padding: 18px 20px 14px; background: #0F141B; }
+  .progress-card {
+    height: 100%; padding: 17px 10px; border-radius: 10px; background: #111820;
+    box-shadow: inset 0 0 0 1px #262C36, 0 8px 24px rgba(0,0,0,.12);
+  }
+  .progress-code {
+    color: #C9D1D9; font: 14px/28px ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; letter-spacing: -.08px;
+  }
+  .progress-line { height: 28px; white-space: pre; }
+  .progress-line.heading { color: #F0F6FC; font-size: 16px; font-weight: 650; letter-spacing: .1px; }
+  .progress-line.subheading { color: #8B949E; margin-top: 8px; }
+  .prefix { color: #484F58; }
+  .id { color: #F0F6FC; font-weight: 700; }
+  .current { color: #A5D6FF; }
+  .dim { color: #8B949E; }
+  .ptr { color: #6E7681; }
+  .status { display: inline-block; min-width: 30px; font-weight: 700; }
+  .status.x { color: #3FB950; }
+  .status.t { color: #E3B341; }
+  .status.q { color: #58A6FF; }
+  .status.n { color: #6E7681; }
+  .tag { display: inline-block; padding: 1px 5px 2px; border-radius: 5px; line-height: 17px; font-size: 11.5px; vertical-align: 1px; }
   .tag.ai { color: #79C0FF; background: rgba(88,166,255,.13); box-shadow: inset 0 0 0 1px rgba(88,166,255,.26); }
   .tag.hu { color: #E3B341; background: rgba(227,179,65,.12); box-shadow: inset 0 0 0 1px rgba(227,179,65,.28); }
-  .path { color: #A5D6FF; }
-  .ptr { color: #6E7681; }
-
-  /* ---------- agent panel ---------- */
-  .agent {
-    display: flex; flex-direction: column;
-    padding: 18px 26px 20px;
-    background: #0F131A;
+  .tag.auto { color: #3FB950; background: rgba(63,185,80,.13); box-shadow: inset 0 0 0 1px rgba(63,185,80,.26); }
+  .tag.review { color: #D2A8FF; background: rgba(210,168,255,.13); box-shadow: inset 0 0 0 1px rgba(210,168,255,.26); }
+  .summary {
+    height: 88px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+    padding: 12px 20px; background: #10151C;
   }
-  .agent-head {
-    display: flex; align-items: center; gap: 9px;
-    font-size: 13px; color: #8B949E;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #1C222B;
-  }
-  .agent-head .live { width: 7px; height: 7px; border-radius: 50%; background: #3FB950; }
-  .agent-head b { color: #C9D1D9; font-weight: 600; }
-
-  .chat { flex: 1; display: flex; flex-direction: column; padding-top: 18px; }
-
-  .sysnote {
-    align-self: center;
-    font-size: 12.5px; color: #8B949E;
-    padding: 5px 14px; border-radius: 999px;
-    background: #161B22; box-shadow: inset 0 0 0 1px #262C36;
-  }
-
-  .user {
-    align-self: flex-end; margin-top: 20px;
-    font-size: 15.5px; color: #F0F6FC;
-    padding: 10px 16px; border-radius: 12px;
-    background: #21262D; box-shadow: inset 0 0 0 1px #30363D;
-  }
-
-  .card {
-    margin-top: 16px;
-    padding: 17px 20px 17px;
-    border-radius: 12px;
-    background: #161B22; box-shadow: inset 0 0 0 1px #262C36;
-  }
-  .card-top { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #8B949E; }
-  .skill {
-    font: 600 12.5px ui-monospace, "SF Mono", Menlo, monospace;
-    color: #C9D1D9;
-    padding: 2px 8px; border-radius: 6px; background: #21262D;
-  }
-  .queue {
-    margin-top: 12px;
-    font: 12px/22px ui-monospace, "SF Mono", Menlo, monospace;
-    color: #A5D6FF;
-    padding: 8px 10px; border-radius: 8px;
-    background: #0D1117; box-shadow: inset 0 0 0 1px #21262D;
-    white-space: nowrap;
-  }
-  .queue .f { color: #6E7681; }
-
-  .row { display: flex; gap: 11px; margin-top: 14px; font-size: 15px; line-height: 25px; color: #C9D1D9; }
-  .row .st { flex: none; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; }
-  .row b { color: #F0F6FC; font-weight: 700; }
-  .row code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; color: #A5D6FF; }
-
-  .stop {
-    margin-top: 15px; padding-top: 13px;
-    border-top: 1px solid #262C36;
-    font-size: 14px; line-height: 23px; color: #8B949E;
-  }
-
-  .composer {
-    flex: none; margin-top: 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 44px; padding: 0 14px 0 16px;
-    border-radius: 12px;
-    background: #0D1117; box-shadow: inset 0 0 0 1px #262C36;
-    font-size: 14px; color: #6E7681;
-  }
-  .composer .send {
-    width: 26px; height: 26px; border-radius: 7px;
-    background: #21262D; display: flex; align-items: center; justify-content: center;
-  }
+  .summary.raw { border-top: 1px solid rgba(248,81,73,.22); border-bottom: 1px solid rgba(248,81,73,.15); }
+  .summary.good { border-top: 1px solid rgba(63,185,80,.24); border-bottom: 1px solid rgba(63,185,80,.15); }
+  .summary p { font-size: 12.5px; line-height: 20px; white-space: nowrap; }
+  .summary.raw p { color: #FFAAA5; }
+  .summary.good p { color: #7EE787; }
 </style>
 </head>
 <body>
 <div class="canvas">
   <div class="win">
-
     <div class="titlebar">
-      <div class="lights">
-        <i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>
-      </div>
-      <div class="tab active"><span class="dot"></span>plans/PROGRESS.md</div>
-      <div class="tab"><span class="dot"></span>plans/PLAN.md</div>
-      <div class="tab"><span class="dot"></span>plans/specs/2.md</div>
+      <div class="lights"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+      <div class="scene-title">sub2api · Kubernetes Multi-Replica Migration &amp; Rollout</div>
+      <div class="scene-meta">planning / compare</div>
     </div>
 
     <div class="body">
-
-      <!-- editor: plans/PROGRESS.md -->
-      <div class="editor">
-        <div class="gutter">
-          <div class="tall">1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
-          <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div>
+      <section class="panel">
+        <div class="panel-head">
+          <div class="head-left"><span class="badge raw">Raw AI Plan</span><span class="filename">k8s-migration-plan.md</span></div>
+          <span class="head-note">487 lines · no progress</span>
         </div>
-        <div class="code">
-          <div class="tall"><span class="p"># </span>Progress Overview</div>
-          <div><span class="p">- </span><span class="id">Current</span><span class="p">:</span> <span class="path">2.2</span> Review report <span class="dim">(human review)</span></div>
-          <div><span class="p">- </span><span class="id">Pending acceptance</span><span class="p">:</span> <span class="path">2.1</span> Draft report</div>
-          <div> </div>
-          <div class="sub"><span class="p">## </span>Progress Tree</div>
-          <div><span class="p">- </span><span class="st st-x">[x]</span> <span class="id">1</span> <span class="tag ai">AI</span> Organize data sources</div>
-          <div><span class="p">- </span><span class="st st-t">[~]</span> <span class="id">2</span> Draft and review report <span class="ptr">→ ./02-report-release/PLAN.md</span></div>
-          <div><span class="p">  - </span><span class="st st-q">[?]</span> <span class="id">2.1</span> <span class="tag ai">AI</span> Draft report</div>
-          <div><span class="p">  - </span><span class="st st-t">[~]</span> <span class="id">2.2</span> <span class="tag hu">Human</span> Review report</div>
-          <div><span class="p">  - </span><span class="st st-n">[ ]</span> <span class="id">2.3</span> <span class="tag ai">AI</span> Verify release file</div>
-          <div><span class="p">- </span><span class="st st-n">[ ]</span> <span class="id">3</span> <span class="tag hu">Human</span> Confirm release channel</div>
+        <div class="main raw-main">
+          <div class="raw-lines">
+            <div class="raw-line strong"># Kubernetes Multi-Replica Migration &amp; Rollout</div>
+            <div class="raw-line muted">Goal: move sub2api from one instance to a horizontally scalable production topology</div>
+            <div class="raw-line">## 1. Baseline scan, config compatibility &amp; dependency inventory</div>
+            <div class="raw-line">- Read <span class="path">internal/config/env_loader.go</span>, complete defaults and validation in <span class="path">LoadRuntimeOpts()</span></div>
+            <div class="raw-line">- Align <span class="env">SUB2API_REDIS_POOL_MAX_IDLE</span>, <span class="env">SUB2API_LEASE_TTL_MS</span>, <span class="env">SUB2API_GRACEFUL_SHUTDOWN_SEC</span></div>
+            <div class="raw-line">- Trace pool, lease, rate-limit, cache and background-worker lifecycles</div>
+            <div class="raw-line">## 2. Shared-state refactor (put all implementation detail here first)</div>
+            <div class="raw-line">- Replace <span class="bad">sync.Map</span> with <span class="path">RedisLocker</span> in <span class="path">internal/store/session_cache.go</span></div>
+            <div class="raw-line">- Use Redis key prefix <span class="env">sub2api:v2:lock:{tenant}</span>, add renew, release and retry paths</div>
+            <div class="raw-line">- Change <span class="path">pkg/http/middleware/rate_limit.go:84</span> to shared per-tenant counters and handle races</div>
+            <div class="raw-line">- Update handler, repository and service parameter plumbing, add context cancellation</div>
+            <div class="raw-line">- Add fallback and log fields for Redis outage, lock timeout and pool exhaustion</div>
+            <div class="raw-line">## 3. Image build &amp; container hardening</div>
+            <div class="raw-line">- Multi-stage Dockerfile: <span class="yaml">FROM golang:1.22-alpine AS build</span>, strip binary and copy CA bundle</div>
+            <div class="raw-line">- Run as <span class="yaml">USER 65532:65532</span>, read-only root filesystem, explicit temp-directory permissions</div>
+            <div class="raw-line">- Expose <span class="path">/healthz</span> and <span class="path">/readyz</span>, set probe timeouts, thresholds and startup window</div>
+            <div class="raw-line">## 4. Kubernetes YAML (apply these details in order)</div>
+            <div class="raw-line">- Add <span class="yaml">readinessProbe</span>, <span class="yaml">livenessProbe</span> and <span class="yaml">terminationGracePeriodSeconds: 45</span></div>
+            <div class="raw-line">- Set <span class="yaml">replicas: 2</span>, requests/limits.memory, investigate <span class="bad">OOMKilled</span> before raising limits</div>
+            <div class="raw-line">- Add <span class="yaml">topologySpreadConstraints</span>, PodDisruptionBudget and rolling-update strategy</div>
+            <div class="raw-line">- Remember to configure Secret and TLS early, then check Service, Ingress and NetworkPolicy fields</div>
+            <div class="raw-line">## 5. Test, observe, canary, rollback &amp; launch checklist</div>
+            <div class="raw-line">- Unit, race, load and 2-replica smoke tests; record every command and expected output</div>
+            <div class="raw-line">- Canary 10% → 50% → 100%; if it breaks, inspect OOMKilled and raise limits.memory</div>
+            <div class="raw-line">- Update runbook, alerts, dashboards, on-call contacts, rollback command and post-release review</div>
+            <div class="raw-line muted">Appendix: every file diff, function signature, YAML field note, log sample and CLI argument…</div>
+          </div>
+          <div class="raw-tail">… 420+ more lines of implementation detail</div>
         </div>
-      </div>
+        <div class="summary raw">
+          <p>✗ Buried in filenames, env vars &amp; YAML before anything starts</p>
+          <p>✗ No clear status, human handoffs, or acceptance gates</p>
+        </div>
+      </section>
 
-      <!-- agent panel -->
-      <div class="agent">
-        <div class="agent-head"><span class="live"></span><b>Agent</b><span>running justplan-run</span></div>
-
-        <div class="chat">
-          <div class="sysnote">New window · plan restored from plans/</div>
-
-          <div class="user">Use justplan-run to continue</div>
-
-          <div class="card">
-            <div class="card-top"><span class="skill">justplan-run</span><span>read the resume queue, stopped at 2.2</span></div>
-            <div class="queue"><span class="f">plans/PLAN.md </span>&gt; Resume queue: 2.1, 2.2, 2.3 | Current: 2.2</div>
-
-            <div class="row">
-              <span class="st st-q">[?]</span>
-              <span><b>2.1</b> Draft report is done, pending your acceptance. Evidence: <code>reports/draft.md</code></span>
+      <section class="panel">
+        <div class="panel-head">
+          <div class="head-left"><span class="badge plan">justplan</span><span class="filename">plans/PROGRESS.md</span></div>
+          <span class="head-status">Now: 2.2 · controllable</span>
+        </div>
+        <div class="main progress-main">
+          <div class="progress-card">
+            <div class="progress-code">
+              <div class="progress-line heading"><span class="prefix"># </span>Progress</div>
+              <div class="progress-line"><span class="prefix">- </span><span class="id">Current:</span> <span class="current">2.2</span> Move local cache &amp; rate limits to Redis</div>
+              <div class="progress-line"><span class="prefix">- </span><span class="id">Pending acceptance:</span> <span class="current">2.1</span> Shared state &amp; lock boundaries</div>
+              <div class="progress-line subheading"><span class="prefix">## </span>Tree</div>
+              <div class="progress-line"><span class="prefix">- </span><span class="status x">[x]</span> <span class="id">1</span> Containerization &amp; image <span class="ptr">→ ./01-container/PLAN.md</span></div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status x">[x]</span> <span class="id">1.1</span> <span class="tag ai">[AI]</span> <span class="tag auto">[auto-check]</span> Multi-stage build &amp; non-root image</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status x">[x]</span> <span class="id">1.2</span> <span class="tag ai">[AI]</span> <span class="tag auto">[auto-check]</span> Add health probes &amp; graceful shutdown</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status x">[x]</span> <span class="id">1.3</span> <span class="tag ai">[AI]</span> <span class="tag review">[review-accept]</span> Verify local boot &amp; external config</div>
+              <div class="progress-line"><span class="prefix">- </span><span class="status t">[~]</span> <span class="id">2</span> Stateless &amp; multi-replica <span class="ptr">→ ./02-stateless/PLAN.md</span></div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status q">[?]</span> <span class="id">2.1</span> <span class="tag ai">[AI]</span> <span class="tag review">[review-accept]</span> Shared state &amp; lock boundaries</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status t">[~]</span> <span class="id">2.2</span> <span class="tag ai">[AI]</span> <span class="tag auto">[auto-check]</span> Move local cache &amp; rate limits to Redis</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status n">[ ]</span> <span class="id">2.3</span> <span class="tag ai">[AI]</span> <span class="tag auto">[auto-check]</span> Add multi-replica concurrency tests</div>
+              <div class="progress-line"><span class="prefix">- </span><span class="status n">[ ]</span> <span class="id">3</span> K8s manifests &amp; rollout <span class="ptr">→ ./03-k8s-deploy/PLAN.md</span></div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status n">[ ]</span> <span class="id">3.1</span> <span class="tag hu">[Human]</span> Configure cluster Secrets &amp; Ingress TLS</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status n">[ ]</span> <span class="id">3.2</span> <span class="tag ai">[AI]</span> <span class="tag auto">[auto-check]</span> Generate &amp; validate Deployment / HPA</div>
+              <div class="progress-line"><span class="prefix">  - </span><span class="status n">[ ]</span> <span class="id">3.3</span> <span class="tag hu">[Human]</span> Canary traffic shift &amp; verify live metrics</div>
             </div>
-            <div class="row">
-              <span class="st st-t">[~]</span>
-              <span><b>2.2</b> Needs your check: charts vs. body text.</span>
-            </div>
-
-            <div class="stop">I stop here and do not decide for you. Accept 2.1 and 2.2, then ask me to continue with 2.3.</div>
           </div>
         </div>
-
-        <div class="composer">
-          <span>Reply to Agent…</span>
-          <span class="send">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M7 11.5V3M7 3L3.5 6.5M7 3L10.5 6.5" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
+        <div class="summary good">
+          <p>✓ Milestones &amp; gates upfront; code details expand only on demand</p>
+          <p>✓ Clear status, human handoffs &amp; delegated checks at a glance</p>
         </div>
-      </div>
-
+      </section>
     </div>
   </div>
 </div>
