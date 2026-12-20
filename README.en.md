@@ -1,142 +1,220 @@
 <h1 align="center">justplan</h1>
 
 <p align="center">
-  Settle the plan before the work starts, give AI small steps to execute, then review and accept each result yourself.<br />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
+  <a href="https://www.skills.sh/ccluckysun/justplan"><img src="https://img.shields.io/badge/skills.sh-justplan-6f42c1?style=flat-square" alt="skills.sh justplan" /></a>
+  <img src="https://img.shields.io/badge/Zero%20Dependencies-yes-0a7bbb?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor%20%C2%B7%20Antigravity-f59e0b?style=flat-square" alt="Claude Code, Codex, Cursor, Antigravity" />
+</p>
+
+<p align="center">
+  Settle the plan before work starts, give AI small steps to execute, then review and accept each result yourself.<br />
   Sketch the frame first and split on demand, review the result before approving, and keep the process out of Git.
 </p>
 
+<p align="center"><em>Plan first, execute in small steps, and accept evidence before AI moves on.</em></p>
+
 <p align="center">
-  <a href="README.md">中文</a> | English · <a href="LICENSE">MIT License</a>
+  <a href="./README.md">中文</a> · English · <a href="./LICENSE">MIT License</a>
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#what-problem-it-solves">Why</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#five-entry-points">Five entry points</a> ·
+  <a href="#quickstart">60-second quickstart</a> ·
+  <a href="#story">Real comparison</a> ·
+  <a href="#comparison">Compare approaches</a> ·
+  <a href="#workflow">How it works</a> ·
+  <a href="#entry-points">Five entry points</a> ·
   <a href="#reference">Reference</a>
 </p>
 
-<p align="center">
-  <img src="assets/hero.en.png" alt="sub2api Kubernetes multi-replica migration and rollout: a verbose raw AI implementation plan on the left versus justplan's controllable three-stage, two-level progress tree with sub-plan pointers and AI, auto-check, review-accept, and Human ownership on the right" width="100%" />
-</p>
+<a id="quickstart"></a>
+## 60-second, three-step quickstart
 
-The image above uses a `sub2api` Kubernetes multi-replica migration and rollout as its example. The left is a long raw AI implementation plan; the right is `justplan`'s clear three-stage, two-level tree with sub-plan pointers and `[AI]`, `[auto-check]`, `[review-accept]`, and `[Human]` ownership.
+### 1. Install in one line
 
----
+Copy one line for your host. `zh` is the Chinese edition and `en` is the English edition. Except for the Claude Code plugin commands, the host commands fetch the repository temporarily and run the installer.
 
-## Install
+| Host | Chinese edition | English edition |
+|---|---|---|
+| Claude Code | `/plugin install justplan --marketplace ccLuckysun/justplan` | `/plugin install justplan-en --marketplace ccLuckysun/justplan` |
+| Codex | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang en` |
+| Cursor | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang en` |
+| Antigravity | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang en` |
+| Any compatible host | `npx skills add ccLuckysun/justplan` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent agents --lang en` |
 
-**Option 1: let AI install it in one sentence.** Copy this to your Claude Code / Codex / Antigravity / Cursor:
+**Windows users can copy the five directories under `skills/` or `skills-en/` directly into the host skills directory.** `install.sh` supports macOS/Linux only. The five `SKILL.md` files have no runtime dependencies.
+
+### 2. Tell your Agent one sentence
 
 ```text
-Download https://github.com/ccLuckysun/justplan.git to a temp directory and install its 5 Skills in English into your own skills directory (run ./install.sh --lang en --dry-run first to confirm there are no conflicts, then install for real, verify the result, and clean up the temp directory).
+Use justplan-init to plan this project
 ```
 
-**Option 2: install via Claude Code Plugin Marketplace.**
+### 3. Execute and accept
 
-```bash
-# One-step install on Claude Code 2.1.275+ (older versions: /plugin marketplace add ccLuckysun/justplan first)
-/plugin install justplan-en --marketplace ccLuckysun/justplan
+```text
+Use justplan-run to execute 1
 ```
 
-*(Note: `npx skills add ccLuckysun/justplan` installs the default Chinese edition from `skills/`.)*
+Inspect the evidence beside `[?]`, look at the deliverable, then reply:
 
-**Option 3: install manually.**
+```text
+Accept 1
+```
+
+<p align="center">
+  <img src="./assets/demo.gif" alt="30-second terminal demo: initialize a plan, execute one step, inspect evidence, and accept it" width="100%" />
+</p>
+
+<p align="center">Reproducible example: <a href="./examples/quick-demo/">examples/quick-demo/</a></p>
+
+<a id="story"></a>
+## Why not a raw AI plan? A real comparison (487 lines vs 9 steps)
+
+A raw AI output once produced a **487-line plan nobody wanted to read**. `justplan` turned the same work into **3 phases and 9 steps**, each with an owner, acceptance criteria, and evidence. I ended up reading **9 lines**, while keeping the whole picture and a clear stop point at every step.
+
+<p align="center">
+  <img src="./assets/hero.en.png" alt="sub2api Kubernetes multi-replica migration and rollout: a verbose raw AI plan on the left versus justplan's three-phase, nine-step tree with sub-plan pointers and review ownership" width="100%" />
+</p>
+
+The image is a real `sub2api` Kubernetes multi-replica migration and rollout example. The left side piles implementation details into a long document. The right side keeps only a readable, interruptible, reviewable structure and expands details when they are actually needed.
+
+<a id="comparison"></a>
+## justplan vs native Plan Mode and similar tools
+
+| Dimension | justplan | Native Plan Mode / similar tools |
+|---|---|---|
+| Where the plan lives | Local Markdown in `plans/PLAN.md`, `PROGRESS.md`, and on-demand sub-plans | Often session state, host-specific files, or one-off text, depending on the tool |
+| Resume across windows | A resume queue at the root plan lets a new window continue from the files | Often tied to the original window or host implementation, with varying recovery granularity |
+| Who accepts the work and whether AI self-review is blocked | The Agent first provides `[?]` and evidence; a human or independent review is required before `[x]` | Some tools let the same Agent mark work complete, with independent acceptance depending on host settings |
+| Recursive splitting on demand | Any phase can be expanded to any depth, with details moved into `specs/` when needed | Often expanded once or limited to a few levels, depending on the tool |
+| Whether process files pollute Git | Plans go to local `.git/info/exclude` by default and stay out of commits | May write project files or require users to configure ignore rules themselves |
+
+This is a high-level boundary comparison. Exact behavior depends on the host version and configuration.
+
+### Who it is not for
+
+- One-off scripts that are written and discarded without a later acceptance step.
+- Pure Q&A, research notes, or conversations that only need an immediate answer.
+- Casual exploration where no acceptance gate is needed.
+
+Those cases are lighter with the host's normal chat flow. justplan fits deliverables that need staged progress, evidence, and a human control point.
+
+<a id="trust"></a>
+## Safety and trust boundaries
+
+- During plan execution and state maintenance, justplan touches only `plans/` and, **after the user confirms**, `.git/info/exclude`.
+- justplan never silently deletes files or edits business code. When an Agent executes a business step, it still stays within the user's authorized scope and presents evidence before acceptance.
+- The five skills are pure Markdown instructions with zero runtime dependencies and zero outbound telemetry. The installer supports `--dry-run`; see [SECURITY.md](./SECURITY.md) when in doubt.
+- Every cleanup, overwrite, or removal action lists its targets and requires a second confirmation. “Executed” is never treated as “accepted.”
+
+<a id="workflow"></a>
+## How it works
+
+AI development is a black box. You do not know why it changed something or whether it is actually done. Hand everything over and you tend to get code that runs but that nobody asked for. justplan breaks the black box into **small steps you can read, interrupt, and accept**.
+
+**Set the frame first instead of sweating details up front.** Write the goal and a few big steps, including who owns each step and what counts as done. Anything whose scope is unsettled stays a phase until it is time to expand it.
+
+**Keep splitting until the work is certainly doable.** Any level can be expanded to any depth. Details are captured on demand in `plans/specs/<ID>.md` as the basis for that step.
+
+**Every completed step has an acceptance gate.** The Agent marks a finished step `[?]` with evidence. An untagged leaf becomes `[x]` only after you inspect the result and say “Accept.” If it is not good enough, reject just that step for targeted rework.
+
+**Progress survives a new window or a used-up quota.** Progress lives in plain Markdown under `plans/`. Multi-step runs maintain a resume queue in the root `plans/PLAN.md`, so a recovered or brand-new window can read the files and continue.
+
+**Plans stay local and out of Git.** `plans/` is kept out of the repository by default through Git's local `info/exclude`, without changing `.gitignore`. The run creates no commits, so you can commit business code cleanly after acceptance.
+
+<p align="center">
+  <img src="./assets/git-isolation.en.png" alt="Terminal transcript: plans/ exists while git status is clean, and git check-ignore shows .git/info/exclude is ignoring it" width="100%" />
+</p>
+
+## How to use it
+
+Using “monthly report release” as the example, a handful of sentences run the whole flow:
+
+| You say | What happens |
+|---|---|
+| `Use justplan-init to plan the monthly report release. Organize the data sources first, I'll review the report, and I'll confirm the release channel last.` | Writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
+| `Use justplan-run to execute 1` | The root `[AI]` leaf runs to `[?]` with evidence and waits for you |
+| `Accept 1` | It marks `[x]` only after you have looked at the deliverable |
+| `Use justplan-phase to split 2, hand me the draft for review` | Writes `plans/02-report-release/PLAN.md` and only splits the step |
+| `Use justplan-run to execute 2` | Executes `2.1` to `[?]`, then pauses at `[Human] 2.2` for your review |
+| `2.2 done, please verify` | Triggers verification only; the item remains `[?]` until a separate acceptance step. |
+| `Accept 2.1 and 2.2, then continue with 2.3` | Marks both `[x]`, then runs `2.3` |
+
+### Delegated acceptance and resume queues
+
+After the planning draft is confirmed, an `[AI]` leaf may carry one mutually exclusive `[auto-check]` or `[review-accept]` tag. An untagged leaf still defaults to human acceptance. Strict mode auto-releases only user-authorized `[auto-check]` leaves. A `[review-accept]` leaf includes an independent review opinion for a human decision. Managed mode must be explicitly selected for the run, and both independent reviews must pass before automatic release. The resume queue advances only listed leaves. When one leaf blocks, it can continue with independent queued leaves and never starts a leaf outside the queue.
+
+The Agent stops and waits at a manual operation. Acceptance alone never advances the queue: `2.3` depends on both `2.1` and `2.2`, so accept them and explicitly ask `justplan-run` to continue. A bare “ok” is never interpreted as both “operation done” and “accepted.”
+
+A small project usually has just `plans/PLAN.md` and `plans/PROGRESS.md`. Complex projects grow sub-plan directories, `specs/` for confirmed details, `reviews/` for temporary previews, and `archive/` for archives only when needed.
+
+<a id="entry-points"></a>
+## Five entry points
+
+There is no required order. Pick the entry point that matches the job. Simple tasks usually need only `justplan-init` and `justplan-run`.
+
+| Entry point | When to use it | You can just say |
+|---|---|---|
+| [justplan-init](./skills-en/justplan-init/SKILL.md) | Kick off a project, see overall progress, adjust top-level steps, batch-accept, or archive a milestone | `Use justplan-init to plan this project` |
+| [justplan-discuss](./skills-en/justplan-discuss/SKILL.md) | Fill in scope, boundaries, or acceptance criteria for a step | `Use justplan-discuss to refine the chart criteria for 2` |
+| [justplan-phase](./skills-en/justplan-phase/SKILL.md) | Expand any level into a sub-plan, or rework a subtree | `Use justplan-phase to split 2.1` |
+| [justplan-run](./skills-en/justplan-run/SKILL.md) | Execute or resume a leaf, subtree, or range; accept or reject | `Use justplan-run to execute 2` · `Accept 2.1` |
+| [justplan-check](./skills-en/justplan-check/SKILL.md) | Gather evidence read-only after external or manual changes and align status | `Use justplan-check to verify 2.1 deliverables` |
+
+<a id="advanced-install"></a>
+## Advanced installation and maintenance
+
+<details>
+<summary><b>Show install parameters, project-local installation, and uninstall</b></summary>
+
+<br />
+
+If you want your Agent to install it, copy this sentence:
+
+```text
+Download https://github.com/ccLuckysun/justplan.git to a temporary directory, run ./install.sh --lang en --dry-run first to check for conflicts, then install the five English skills, verify the result, and remove the temporary directory.
+```
+
+Run manual installation from the repository root:
 
 ```bash
-git clone https://github.com/ccLuckysun/justplan.git
-cd justplan
-
 ./install.sh --agent claude --lang en       # Claude Code
 ./install.sh --agent codex --lang en        # Codex CLI
 ./install.sh --agent antigravity --lang en  # Antigravity
 ./install.sh --agent cursor --lang en       # Cursor
-./install.sh --agent agents --lang en       # universal global directory ~/.agents/skills (default)
+./install.sh --agent agents --lang en       # universal ~/.agents/skills
 ```
 
-To install into one project only, run the script from that project — not from inside the cloned repository:
+For one project only, run this from the target project directory:
 
 ```bash
-cd /path/to/your-project
-/path/to/justplan/install.sh --agent project --lang en   # ./.agents/skills of the current project
+/path/to/justplan/install.sh --agent project --lang en   # ./.agents/skills in the current project
 ```
 
-Add `--dry-run` to preview without writing; drop it to install for real, and re-running updates the installed skills. `install.sh` needs `python3` and a macOS or Linux system that supports exclusive rename.
-
-This page installs the English skills (`skills-en/`). For the Chinese version, see [中文 README](README.md) (`--lang zh`, the default, or copy `skills/justplan-*`).
-
-Prefer not to use the script? The 5 `SKILL.md` files have no runtime dependencies — just copy `skills-en/justplan-*` into your host's skills directory.
-
-Once installed, say "Use justplan-init to plan this project" to your agent and you are off.
-
----
-
-## What problem it solves
-
-AI development is a black box. You don't know why it made a change, or whether it is actually done. Hand everything over and you tend to get a pile of code that runs but that nobody asked for.
-
-justplan breaks the black box into **small steps you can read, interrupt, and accept**:
-
-**Set the frame first; don't sweat the details up front.**
-You don't need implementation details at the start. Write down the goal and a few big steps — whether AI or you does each one, and what counts as done. Anything whose scope isn't settled stays a phase and gets expanded when you actually get to it.
-
-**If it's too big, keep splitting until it's certainly doable.**
-Any level can be expanded, to any depth. Every step is small enough to be "certainly doable", so the Agent has no room to improvise inside a step. Details don't go into the plan body; they are written on demand to `plans/specs/<ID>.md` as the basis for that step.
-
-**Every completed step has an acceptance gate.**
-When the Agent finishes a step it marks it `[?]` with evidence attached. An untagged leaf becomes `[x]` only after you inspect it and accept it. Delegated leaves follow the mode selected for this run and independent-review rules. If you're not satisfied, reject just that step for targeted rework instead of starting over.
-
-**Progress survives a new window or a used-up quota.**
-All progress lives in plain Markdown files under `plans/`. A multi-step run keeps a resume queue line at the end of the root `plans/PLAN.md` recording where execution stopped; a single leaf executed directly writes no queue line and resumes from its own `[~]` status and `Note`. When the quota runs out it just stops, and after you recover — or in a brand-new window — the Agent reads the plan back and continues.
-
-**Plans stay local and out of Git.**
-`plans/` is kept out of the repository by default through Git's local `info/exclude` (no change to `.gitignore`, none to `AGENTS.md`). The run produces no commits; you commit the business code cleanly after each round of acceptance.
-
-<p align="center">
-  <img src="assets/git-isolation.en.png" alt="Terminal transcript: the plans/ directory exists, git status is clean, and git check-ignore shows it is ignored by .git/info/exclude" width="100%" />
-</p>
-
----
-
-## How it works
-
-Using "monthly report release" as the example, a handful of sentences run the whole flow:
-
-| You say | What happens |
+| `--agent` | Install directory |
 |---|---|
-| `Use justplan-init to plan the monthly report release. Organize the data sources first, I'll review the report, and I'll confirm the release channel last.` | Writes the local `info/exclude` to ignore `plans/`, then generates the root `plans/PLAN.md` and `plans/PROGRESS.md` |
-| `Use justplan-run to execute 1` | The root-level `[AI]` leaf runs to completion, is marked `[?]` with evidence, and waits for you |
-| `Accept 1` | It marks `[x]` only after you've looked at the result |
-| `Use justplan-phase to split 2, hand me the draft for review` | Writes the sub-plan `plans/02-report-release/PLAN.md`; it only plans and executes no tasks |
-| `Use justplan-run to execute 2` | Executes `2.1` to `[?]`, then pauses at `[Human] 2.2` and waits for you |
-| `2.2 done, please verify` | Triggers verification only, **not acceptance**: it checks the result and marks `[?]` |
-| `Accept 2.1 and 2.2, then continue with 2.3` | Marks both `[x]`, then runs `2.3` |
+| `agents` (default) | `~/.agents/skills` |
+| `claude` | `~/.claude/skills` |
+| `codex` | `~/.codex/skills` |
+| `antigravity` | `~/.gemini/config/skills` |
+| `cursor` | `~/.cursor/skills` |
+| `project` | `./.agents/skills` (current project) |
 
-The Agent stops and waits whenever it hits a manual step. Accepting on its own never advances the queue: `2.3` depends on both `2.1` and `2.2` being accepted, so you accept them and then explicitly ask `justplan-run` to continue. A bare "ok" is never read as both "done" and "accepted".
+- `--dry-run` runs preflight checks and previews actions without writing; remove it after review.
+- `--target /path/to/skills` selects a custom directory and is mutually exclusive with `--agent`.
+- `--lang zh|en` selects the Chinese or English skills, with `zh` as the default.
+- `./install.sh --agent codex --uninstall --dry-run` previews uninstall; remove `--dry-run` after review.
+- Use `--force` only after checking the target. It overwrites or removes unmanaged directories with the same names.
+- The script serializes concurrent installs with a local lock. On recoverable failures it preserves backups and attempts a rollback without another flag.
+- `./install.sh --help` lists the full parameter, lock, and rollback behavior.
+- When leaving a project, remove only this project's legacy managed block in `info/exclude`, from `# justplan:start` to `# justplan:end`, and preserve other projects and content outside the block.
 
-### Delegated acceptance and resume queues
+`install.sh` requires `python3` and exclusive-rename support on macOS/Linux. Switching languages updates managed skills in place and does not migrate language markers in existing `plans/` files.
 
-After the planning draft is confirmed, an `[AI]` leaf may carry one mutually exclusive `[auto-check]` or `[review-accept]` tag. An untagged leaf still defaults to human acceptance. Strict mode auto-releases only user-authorized `[auto-check]` leaves, and sends `[review-accept]` with an independent review opinion to a human decision. Managed mode must be explicitly selected for this run and can auto-release both after independent review. The resume queue advances only listed leaves. When one leaf blocks, it continues with independent queued leaves and never starts a leaf outside the queue. Plans without delegation tags keep exactly the same acceptance authority, with human confirmation still required. Independent queued-leaf progress around a blocker follows the current `justplan-run` rules.
+</details>
 
-A small project usually has just two files, `plans/PLAN.md` and `plans/PROGRESS.md`. Only complex projects grow sub-plan directories, `specs/` (confirmed details), `reviews/` (temporary previews), and `archive/` (archives) on demand.
-
----
-
-## Five entry points
-
-No need to call them in order — pick the one that matches what you need right now. Simple tasks usually only use `justplan-init` and `justplan-run`.
-
-| Entry point | When to use it | You can just say |
-|---|---|---|
-| [justplan-init](skills-en/justplan-init/SKILL.md) | Kick off a project, see overall progress, adjust top-level steps, batch-accept, archive a milestone | `Use justplan-init to plan this project` |
-| [justplan-discuss](skills-en/justplan-discuss/SKILL.md) | Fill in scope, boundaries, or acceptance criteria for a step mid-project | `Use justplan-discuss to refine the chart criteria for 2` |
-| [justplan-phase](skills-en/justplan-phase/SKILL.md) | Expand a step at any level into a sub-plan, or rework and re-split a subtree | `Use justplan-phase to split 2.1` |
-| [justplan-run](skills-en/justplan-run/SKILL.md) | Execute or resume a leaf, subtree, or range; accept or reject | `Use justplan-run to execute 2` · `Accept 2.1` |
-| [justplan-check](skills-en/justplan-check/SKILL.md) | After external AI or manual edits, gather evidence read-only and align status | `Use justplan-check to verify the deliverables of 2.1` |
-
----
-
+<a id="reference"></a>
 ## Reference
 
 <details>
@@ -146,12 +224,12 @@ No need to call them in order — pick the one that matches what you need right 
 
 The node syntax is identical in the root plan and in sub-plans at any depth:
 
-- A leaf tagged `[AI]` can be executed by AI directly; one tagged `[Human]` means it pauses after stating the operation and waits for you, then verifies once you're done.
-- An item with `→ ./<NN-short-name>/PLAN.md` is a container; its status rolls up from its children automatically.
-- An item with neither an owner nor a pointer is a phase to expand; it must be split, or have an owner assigned, before it can be executed.
+- A leaf tagged `[AI]` can be executed directly. `[Human]` pauses after stating the operation and waits for you before verification.
+- An item with `→ ./<NN-short-name>/PLAN.md` is a container whose status rolls up from its children.
+- An item with neither an owner nor a pointer is a phase to expand before execution.
 - An owner tag and a sub-plan pointer never coexist.
 
-A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, `[!]` blocked, failed, or rejected. An untagged leaf needs your explicit acceptance for `[x]`, while delegated leaves follow the mode selected for this run and independent-review rules.
+A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, `[?]` evidence sufficient and pending acceptance, `[x]` accepted, and `[!]` blocked, failed, or rejected. An untagged leaf needs your explicit acceptance for `[x]`; delegated leaves follow the selected mode and independent-review rules.
 
 **Root `plans/PLAN.md`**
 
@@ -188,13 +266,13 @@ A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, 
 ```markdown
 ## Confirmed Requirements
 - All three charts show amounts in 10k CNY units, with the data source listed below each chart.
-- The human review covers the three charts and the corresponding body text.
+- Human review covers the three charts and the corresponding body text.
 
 ## Reference Context
 - Source data is in CNY units; see `reports/sources.csv`, checked on 2026-12-15.
 ```
 
-Only `## Confirmed Requirements` binds execution and acceptance; child levels inherit ancestor requirements. `## Reference Context` and `## Open Questions` are written only when they have content — no empty sections or files.
+Only `## Confirmed Requirements` binds execution and acceptance; child levels inherit ancestor requirements. `## Reference Context` and `## Open Questions` are written only when they have content, with no empty sections or files.
 
 **Board `plans/PROGRESS.md`**
 
@@ -213,32 +291,33 @@ Only `## Confirmed Requirements` binds execution and acceptance; child levels in
 - [ ] **3** `[Human]` Confirm the release channel
 ```
 
-`PROGRESS.md` is for navigation only. Before executing, the root `PLAN.md`, the ancestors along the way, and the plan that owns the target are authoritative.
+`PROGRESS.md` is for navigation only. Before executing, use the root `PLAN.md`, its ancestors, and the plan that owns the target.
 
 </details>
 
 <details>
-<summary><b>Working with /swarm, sub-agents, and other external executors</b></summary>
+<summary><b>Working with /swarm, sub-agents, and other executors</b></summary>
 
 <br />
 
-`justplan-run` owns plan status and gates; `/swarm`, `/teamwork`, or async sub-agents own execution capacity. The two don't conflict.
+`justplan-run` owns plan status and gates. `/swarm`, `/teamwork`, or async sub-agents own execution capacity; the two do not conflict.
 
-- When dispatching through `justplan-run`, the main agent first marks the target leaf `[~]`, then attaches a complete brief (unique ID, goal, ancestor constraints, applicable specs, dependency check results, acceptance criteria, delivery format, and stop conditions) and requires every worker to treat **all of `plans/` as read-only**.
-- When an independent worktree / clone can't see the locally ignored `plans/`, the main agent attaches a read-only snapshot of the plans and specs.
-- After external or manual development is done, use `justplan-check` to gather evidence read-only (no finishing tasks, no previews) and write back `[?]` only after the difference table is confirmed. Alignment is not acceptance.
+- When dispatching through `justplan-run`, the main Agent marks the target leaf `[~]`, attaches a complete brief, and requires every worker to treat all of `plans/` as read-only.
+- When an independent worktree or clone cannot see locally ignored `plans/`, the main Agent attaches a read-only plan and spec snapshot.
+- After external or manual development, use `justplan-check` to gather evidence read-only and write `[?]` only after the difference table is confirmed. Alignment leaves a separate acceptance step.
 
-If you often bypass `justplan-run` and call bare `/swarm` directly, you can optionally put the following into `AGENTS.md`. `justplan-init` itself never touches host entry files:
+If you often bypass `justplan-run` and call bare `/swarm`, you can optionally put the following into `AGENTS.md`. `justplan-init` itself never touches host entry files:
 
 ```markdown
 ## When calling an external executor directly
 - Start only one user-specified leaf that is `[ ]` and tagged `[AI]`; never take over a task in progress.
-- Read the root plan, ancestors, the step's plan, and linked specs. If local plans are missing, a complete read-only snapshot is required.
+- Read the root plan, ancestors, the step's plan, and linked specs. If local plans are missing, require a complete read-only snapshot.
 - Verify dependencies, delivery format, and acceptance conditions. Stop at a manual step, a conflict, or an unresolved blocker.
-- Give every collaborator the target ID, goal, ancestor constraints, applicable specs, dependency check results, delivery format, acceptance conditions, and stop rules.
-- All of `plans/` is read-only: never modify any plan, spec, preview, or progress file.
+- Give every collaborator the target ID, goal, ancestor constraints, applicable specs, dependency checks, delivery format, acceptance conditions, and stop rules.
+- Treat all of `plans/` as read-only. Never modify a plan, spec, preview, or progress file.
 - Return the actual deliverables, verification evidence, and unfinished items.
 ```
+
 
 </details>
 
@@ -247,64 +326,45 @@ If you often bypass `justplan-run` and call bare `/swarm` directly, you can opti
 
 <br />
 
-- **Stable numbering and deprecation**: reordering within a milestone keeps IDs; a new number is greater than the maximum of all active and deprecated numbers at the same level. Before re-splitting, explain which results are kept or replaced and how dependencies and acceptance change; old files stay in place, a deprecated parent automatically covers its descendants, and one line is recorded at the end of the owning plan:
+- **Stable numbering and deprecation**: keep IDs when reordering within a milestone, and assign a new number above all active and deprecated siblings. Explain retained results and changed dependencies before re-splitting. Old files stay in place and a deprecated parent covers its descendants, with a note at the end of the owning plan:
   ```markdown
   ## Deprecated
   - ~~**2.4**~~ → `2.5` (was: `./04-old-plan/PLAN.md`)
   ```
-- **Preview files**: before asking for human acceptance, show the deliverable, code excerpt, diff, or viewable page directly; only when the host cannot show it and review is genuinely needed, generate an intermediate preview in `plans/reviews/<ID>/` (it does not affect entering `[?]`).
-- **Milestone archiving**: when the active top level is non-empty and all `[x]` and the root has no resume queue, you can have `justplan-init` move everything, preserving the structure, into a `plans/archive/<milestone>/` that does not yet exist (root plan, overview, active and deprecated subtrees, `specs/`, `reviews/`), then verify internal links. Existing archives and business artifacts stay put; permanent deletion requires a second confirmation.
-- **Git isolation**: in a Git work tree, `justplan-init` first locates the real local exclude file via `git rev-parse --path-format=absolute --git-path info/exclude` and verifies the ignore is in effect (`/plans/` at the repo root, `/<rel>/plans/` for a sub-project, keeping other projects' entries in the same repo) before creating plan files. You can also ask it to skip, or explicitly ask for the project `.gitignore` so the team shares it.
-- **Tracked files**: an ignore rule does not untrack automatically. If `plans/` is already in the index, the list is shown and a warning given first; only after explicit confirmation, and after a recheck shows the tracked list is unchanged, is `git rm -r --cached -- plans/` run (never with `-f` added on failure), and the list is checked again afterwards to report any paths still tracked. Back up your local plans before switching to an old branch that still tracks `plans/`.
+- **Preview files**: show the deliverable, code excerpt, diff, or viewable page directly before asking for acceptance. Create `plans/reviews/<ID>/` only when the host cannot show what needs review, and it does not affect entering `[?]`.
+- **Milestone archiving**: when the active top level is non-empty, all items are `[x]`, and the root has no resume queue, have `justplan-init` move the complete structure into a new `plans/archive/<milestone>/` and verify internal links. Existing archives and business artifacts stay in place. Permanent deletion requires a second confirmation.
+- **Git isolation**: in a Git work tree, `justplan-init` locates the real `.git/info/exclude` with `git rev-parse --path-format=absolute --git-path info/exclude`, verifies the ignore, and preserves entries for other projects. You can skip it or explicitly request a shared project `.gitignore` instead.
+- **Tracked files**: an ignore rule does not untrack files. If `plans/` is tracked, list it and warn first. Run `git rm -r --cached -- plans/` only after explicit confirmation and an unchanged recheck, then report what remains tracked.
 
 </details>
-
-<details>
-<summary><b>Install options and uninstall</b></summary>
-
-<br />
-
-| `--agent` | Install directory |
-|---|---|
-| `agents` (default) | `~/.agents/skills` |
-| `claude` | `~/.claude/skills` |
-| `codex` | `~/.codex/skills` |
-| `antigravity` | `~/.gemini/config/skills` |
-| `cursor` | `~/.cursor/skills` |
-| `project` | `./.agents/skills` (current project) |
-
-- Use `--target /path/to/skills` for a custom directory (mutually exclusive with `--agent`, and higher priority than the `JUSTPLAN_TARGET_DIR` environment variable). See `./install.sh --help` for the full set of options.
-- Language: `--lang zh|en` (default `zh`; `en` installs the English skills from `skills-en/`). Switching languages updates managed skills in place, without migrating existing `plans/` markers (finish active milestones before switching, or migrate markers first). Uninstall removes managed skills regardless of language.
-- Uninstall: `./install.sh --agent codex --uninstall --dry-run` previews first; drop `--dry-run` once confirmed. Uninstall removes only managed skills and skips unmanaged paths with the same name by default; `--force` overwrites on install and deletes those paths on uninstall, so check their contents first.
-- When leaving a project, if an older managed block was ever written, you can manually clean up `# justplan:start` ~ `# justplan:end` or `<!-- justplan:start -->` ~ `<!-- justplan:end -->` (in a shared `info/exclude`, delete only this project's entry and keep other entries and everything outside the block).
-
-</details>
-
----
 
 ## Repository structure
 
 ```text
 justplan/
-├── .claude-plugin/                    # Claude Code plugin & marketplace manifests (plugin.json, marketplace.json, icon.png)
-├── assets/                            # README images and their HTML sources
-│   ├── hero.png / hero.en.png             # sub2api Kubernetes multi-replica planning comparison
-│   ├── git-isolation.png / git-isolation.en.png
-│   └── src/                           # hero.html, hero.en.html, git-isolation.html, git-isolation.en.html
+├── .claude-plugin/                    # Claude Code plugin and marketplace manifests
+├── assets/                            # README images, 30-second demo.gif, and HTML sources
+│   ├── hero.png / hero.en.png             # sub2api Kubernetes planning comparison
+│   ├── demo.gif                          # 30-second closed-loop demo in the quickstart
+│   └── git-isolation.png / git-isolation.en.png
+├── examples/quick-demo/               # reproducible minimal example
 ├── skills/                            # Chinese skills (default)
-│   ├── justplan-init/SKILL.md         # kickoff, overview, adjustment, batch acceptance, archiving
-│   ├── justplan-discuss/SKILL.md      # mid-project clarification and spec capture
-│   ├── justplan-phase/SKILL.md        # recursive expansion at any depth and re-splitting
-│   ├── justplan-run/SKILL.md          # execution, pausing, cross-window resume, acceptance
-│   └── justplan-check/SKILL.md        # read-only evidence and status alignment after external work
-├── skills-en/                         # English skills (same 5, same behavior)
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
-├── install.sh                         # cross-host install and uninstall script (--lang zh|en)
-├── LICENSE                            # MIT License
+├── skills-en/                         # English skills with the same five behaviors
+│   ├── justplan-init/SKILL.md
+│   ├── justplan-discuss/SKILL.md
+│   ├── justplan-phase/SKILL.md
+│   ├── justplan-run/SKILL.md
+│   └── justplan-check/SKILL.md
+├── install.sh                         # cross-host install and uninstall (--lang zh|en)
+├── CHANGELOG.md                       # release history
+├── CONTRIBUTING.md                    # contribution and bilingual sync rules
+├── SECURITY.md                        # security model and reporting channel
+├── LICENSE                             # MIT License
 ├── README.md                          # Chinese
-└── README.en.md                       # English
+└── README.en.md                      # English
 ```
