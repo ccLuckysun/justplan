@@ -1,0 +1,28 @@
+{
+  "name": "justplan-en",
+  "version": "1.0.0",
+  "description": "Plan-first, step-by-step AI development workflow with recursive splitting, human-in-the-loop acceptance, and local Git isolation (5 English SKILL.md skills).",
+  "author": {
+    "name": "ccLuckysun"
+  },
+  "homepage": "https://github.com/ccLuckysun/justplan",
+  "repository": "https://github.com/ccLuckysun/justplan",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "agent-skills",
+    "planning",
+    "workflow",
+    "acceptance",
+    "markdown",
+    "git-isolation",
+    "en"
+  ],
+  "skills": [
+    "./justplan-init",
+    "./justplan-discuss",
+    "./justplan-phase",
+    "./justplan-run",
+    "./justplan-check"
+  ]
+}

@@ -23,14 +23,6 @@
       "name": "justplan-en",
       "description": "Settle the plan before work starts, give AI small steps to execute, review and accept each result, and keep process files out of Git (5 English SKILL.md skills).",
       "source": "./skills-en",
-      "strict": false,
-      "skills": [
-        "./justplan-init",
-        "./justplan-discuss",
-        "./justplan-phase",
-        "./justplan-run",
-        "./justplan-check"
-      ],
       "category": "productivity",
       "tags": [
         "planning",
