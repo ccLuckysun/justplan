@@ -32,15 +32,15 @@
 
 ### 1. 一行安装
 
-按宿主复制一行即可。`zh` 是中文版，`en` 是英文版。除 Claude Code 插件命令外，其他宿主的一行命令会从 GitHub 临时取得仓库并运行安装脚本。
+按宿主复制一行即可。`zh` 是中文版，`en` 是英文版。Claude Code 使用插件命令，`npx skills add` 由 skills CLI 直接处理，不调用 `install.sh`；其他宿主命令会用 `mktemp -d` 创建临时目录，从 GitHub 取得仓库并运行安装脚本。
 
 | 宿主 | 中文版 | 英文版 |
 |---|---|---|
 | Claude Code | `/plugin install justplan --marketplace ccLuckysun/justplan` | `/plugin install justplan-en --marketplace ccLuckysun/justplan` |
-| Codex | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang en` |
-| Cursor | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang en` |
-| Antigravity | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang en` |
-| 通用宿主 | `npx skills add ccLuckysun/justplan` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent agents --lang en` |
+| Codex | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en` |
+| Cursor | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang en` |
+| Antigravity | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang en` |
+| 通用宿主 | `npx skills add ccLuckysun/justplan` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent agents --lang en` |
 
 **Windows 用户直接复制 `skills/` 或 `skills-en/` 下的 5 个目录到宿主技能目录即可。** `install.sh` 仅支持 macOS/Linux；这 5 个 `SKILL.md` 没有运行时依赖。
 
@@ -133,7 +133,7 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 | 你说 | 发生什么 |
 |---|---|
-| `用 justplan-init 规划月报发布。先整理数据源，报告由我审核，最后由我确认发布渠道。` | 先写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
+| `用 justplan-init 规划月报发布。先整理数据源，报告由我审核，最后由我确认发布渠道。` | 经用户确认后写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
 | `用 justplan-run 执行 1` | 根级 `[AI]` 叶直接跑完标 `[?]`，附上证据等你确认 |
 | `验收通过 1` | 你看过产物后它才标 `[x]` |
 | `用 justplan-phase 拆分 2，草稿交给我审阅` | 生成子计划 `plans/02-报告发布/PLAN.md`，只做拆分，不执行任务 |
@@ -333,7 +333,7 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
   ```
 - **预览文件**：请求人工验收前直接展示交付物、代码摘录、差异或可查看图页；只有宿主无法直看且确需审阅时，才在 `plans/reviews/<ID>/` 生成中间预览，不影响进入 `[?]`。
 - **里程碑归档**：活动顶层非空且全 `[x]`、根无续跑队列时，可让 `justplan-init` 按原结构移入尚不存在的 `plans/archive/<里程碑>/`，含根计划、总览、活动与废弃子树、`specs/` 和 `reviews/`，移后核验内部链接。既有归档与业务产物留在原处，永久删除须二次确认。
-- **Git 隔离**：在 Git 工作树中，`justplan-init` 默认通过 `git rev-parse --path-format=absolute --git-path info/exclude` 定位真实本地排除文件并验证忽略生效，保留同仓其他项目条目；也可要求跳过，或明确指定写进项目 `.gitignore` 供团队共享。
+- **Git 隔离**：在 Git 工作树中，`justplan-init` 默认通过 `git rev-parse --path-format=absolute --git-path info/exclude` 定位真实本地排除文件并验证忽略生效，保留同仓其他项目条目；也可要求跳过。如需团队共享，请自行在项目 `.gitignore` 添加 `/plans/`，justplan 不会代为修改项目 `.gitignore`。
 - **已追踪文件**：忽略规则不会自动取消追踪。若 `plans/` 已在索引中，先列清单并警告；只有明确确认且复查清单未变，才执行 `git rm -r --cached -- plans/`，再核查仍受追踪的路径。
 
 </details>
@@ -343,9 +343,12 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 ```text
 justplan/
 ├── .claude-plugin/               # Claude Code 插件与市场清单
+├── .github/                      # CI 工作流与 issue/PR 模板
+├── .gitattributes                # 源素材的 GitHub Linguist 属性
 ├── assets/                       # README 配图、30 秒 demo.gif 及 HTML 源文件
 │   ├── hero.png / hero.en.png       # sub2api Kubernetes 多副本计划方式对比图
 │   ├── demo.gif                      # 60 秒上手卡片中的 30 秒闭环演示
+│   ├── social-preview.png            # 1280×640 对外分享图
 │   └── git-isolation.png / git-isolation.en.png
 ├── examples/quick-demo/          # 可复现的最小样例
 ├── skills/                       # 中文技能（默认）
@@ -355,12 +358,14 @@ justplan/
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── skills-en/                    # 英文技能（同样 5 个，行为一致）
+│   ├── .claude-plugin/              # 英文插件清单与图标
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── install.sh                    # 跨宿主安装与卸载脚本（--lang zh|en）
+├── skills.sh.json                 # skills.sh 技能分组清单
 ├── CHANGELOG.md                  # 版本变更记录
 ├── CONTRIBUTING.md               # 贡献与双语同步规范
 ├── SECURITY.md                   # 安全模型与报告渠道

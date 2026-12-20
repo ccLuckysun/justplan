@@ -32,15 +32,15 @@
 
 ### 1. Install in one line
 
-Copy one line for your host. `zh` is the Chinese edition and `en` is the English edition. Except for the Claude Code plugin commands, the host commands fetch the repository temporarily and run the installer.
+Copy one line for your host. `zh` is the Chinese edition and `en` is the English edition. Claude Code uses plugin commands, and `npx skills add` is handled directly by the skills CLI without calling `install.sh`; the other host commands create a temporary directory with `mktemp -d`, fetch the repository from GitHub, and run the installer.
 
 | Host | Chinese edition | English edition |
 |---|---|---|
 | Claude Code | `/plugin install justplan --marketplace ccLuckysun/justplan` | `/plugin install justplan-en --marketplace ccLuckysun/justplan` |
-| Codex | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent codex --lang en` |
-| Cursor | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent cursor --lang en` |
-| Antigravity | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang zh` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent antigravity --lang en` |
-| Any compatible host | `npx skills add ccLuckysun/justplan` | `git clone https://github.com/ccLuckysun/justplan.git /tmp/justplan && /tmp/justplan/install.sh --agent agents --lang en` |
+| Codex | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en` |
+| Cursor | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang en` |
+| Antigravity | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang en` |
+| Any compatible host | `npx skills add ccLuckysun/justplan` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent agents --lang en` |
 
 **Windows users can copy the five directories under `skills/` or `skills-en/` directly into the host skills directory.** `install.sh` supports macOS/Linux only. The five `SKILL.md` files have no runtime dependencies.
 
@@ -133,7 +133,7 @@ Using “monthly report release” as the example, a handful of sentences run th
 
 | You say | What happens |
 |---|---|
-| `Use justplan-init to plan the monthly report release. Organize the data sources first, I'll review the report, and I'll confirm the release channel last.` | Writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
+| `Use justplan-init to plan the monthly report release. Organize the data sources first, I'll review the report, and I'll confirm the release channel last.` | After user confirmation, writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
 | `Use justplan-run to execute 1` | The root `[AI]` leaf runs to `[?]` with evidence and waits for you |
 | `Accept 1` | It marks `[x]` only after you have looked at the deliverable |
 | `Use justplan-phase to split 2, hand me the draft for review` | Writes `plans/02-report-release/PLAN.md` and only splits the step |
@@ -333,7 +333,7 @@ If you often bypass `justplan-run` and call bare `/swarm`, you can optionally pu
   ```
 - **Preview files**: show the deliverable, code excerpt, diff, or viewable page directly before asking for acceptance. Create `plans/reviews/<ID>/` only when the host cannot show what needs review, and it does not affect entering `[?]`.
 - **Milestone archiving**: when the active top level is non-empty, all items are `[x]`, and the root has no resume queue, have `justplan-init` move the complete structure into a new `plans/archive/<milestone>/` and verify internal links. Existing archives and business artifacts stay in place. Permanent deletion requires a second confirmation.
-- **Git isolation**: in a Git work tree, `justplan-init` locates the real `.git/info/exclude` with `git rev-parse --path-format=absolute --git-path info/exclude`, verifies the ignore, and preserves entries for other projects. You can skip it or explicitly request a shared project `.gitignore` instead.
+- **Git isolation**: in a Git work tree, `justplan-init` locates the real `.git/info/exclude` with `git rev-parse --path-format=absolute --git-path info/exclude`, verifies the ignore, and preserves entries for other projects. You can also ask it to skip this. If the team needs a shared rule, add `/plans/` to the project's `.gitignore` yourself, and justplan will not modify the project's `.gitignore`.
 - **Tracked files**: an ignore rule does not untrack files. If `plans/` is tracked, list it and warn first. Run `git rm -r --cached -- plans/` only after explicit confirmation and an unchanged recheck, then report what remains tracked.
 
 </details>
@@ -343,9 +343,12 @@ If you often bypass `justplan-run` and call bare `/swarm`, you can optionally pu
 ```text
 justplan/
 ├── .claude-plugin/                    # Claude Code plugin and marketplace manifests
+├── .github/                           # CI workflow and issue/PR templates
+├── .gitattributes                     # GitHub Linguist attributes for source assets
 ├── assets/                            # README images, 30-second demo.gif, and HTML sources
 │   ├── hero.png / hero.en.png             # sub2api Kubernetes planning comparison
 │   ├── demo.gif                          # 30-second closed-loop demo in the quickstart
+│   ├── social-preview.png                # 1280x640 share image
 │   └── git-isolation.png / git-isolation.en.png
 ├── examples/quick-demo/               # reproducible minimal example
 ├── skills/                            # Chinese skills (default)
@@ -355,12 +358,14 @@ justplan/
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── skills-en/                         # English skills with the same five behaviors
+│   ├── .claude-plugin/                   # English plugin manifest and icon
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
 ├── install.sh                         # cross-host install and uninstall (--lang zh|en)
+├── skills.sh.json                      # skills.sh skill grouping manifest
 ├── CHANGELOG.md                       # release history
 ├── CONTRIBUTING.md                    # contribution and bilingual sync rules
 ├── SECURITY.md                        # security model and reporting channel

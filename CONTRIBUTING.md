@@ -29,7 +29,7 @@ Use the issue tracker or a pull request to share a **Showcase**. Include the pro
 - When changing a `SKILL.md`, update its counterpart in the same pull request. Keep identifiers, state transitions, acceptance gates, safety rules, and file paths aligned. Natural language examples may differ so each language reads clearly.
 - Keep README, quick-demo references, installation commands, and safety claims synchronized across `README.md` and `README.en.md`.
 - Add user-facing behavior changes to `CHANGELOG.md`. Keep security model changes reflected in `SECURITY.md`.
-- Do not commit generated `plans/` process files or secrets. The normal workflow keeps `plans/` in the local Git exclude file.
+- Do not commit generated `plans/` process files or secrets. The tracked `examples/quick-demo/plans/` directory is a reproducible sample and is intentionally committed. The normal workflow keeps generated `plans/` in the local Git exclude file.
 
 ## Local checks before opening a pull request
 
@@ -48,7 +48,7 @@ git diff --check
 git status --short
 ```
 
-For README or Markdown changes, also check every relative link and image path in both language files. The demo asset is `./assets/demo.gif` and the reproducible example is `./examples/quick-demo/`. A local Markdown renderer or the repository's configured linter is useful when available.
+For README or Markdown changes, also check every relative link and image path in both language files. The demo asset is `./assets/demo.gif` and the reproducible example is `./examples/quick-demo/`. A local Markdown renderer and Markdown link checks are useful when available.
 
 ## Pull request checklist
 
@@ -56,7 +56,7 @@ For README or Markdown changes, also check every relative link and image path in
 - [ ] Chinese and English skill or README changes are synchronized.
 - [ ] `claude plugin validate . --strict` passes, when plugin or skill files are affected.
 - [ ] Both `install.sh --dry-run` checks pass, when installation or skill files are affected.
-- [ ] `git diff --check` passes and no secrets or local `plans/` files are included.
+- [ ] `git diff --check` passes and no secrets or generated local `plans/` files are included (`examples/quick-demo/plans/` is the intentional sample exception).
 - [ ] Documentation and changelog updates are included when behavior changes.
 
 Use a focused commit message and explain any compatibility decision in the pull request description. Maintainers may ask for a small reproducible example or an acceptance-evidence update before merging.
