@@ -1,0 +1,41 @@
+name: Feature request
+description: 提议新的能力或改进现有工作流
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: pain-point
+    attributes:
+      label: 痛点场景
+      description: 请描述当前遇到的具体问题、使用场景和受影响的工作流。
+      placeholder: 当我在……时，我需要……，目前会……
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 期望行为
+      description: 请描述理想的操作方式、输出结果或验收方式。
+      placeholder: 希望能够……，并且……
+    validations:
+      required: true
+  - type: dropdown
+    id: acceptance-impact
+    attributes:
+      label: 是否影响现有五态或验收规则
+      description: 请说明该提议是否会改变待办、进行中、待验收、已通过、受阻这五态，或改变验收口径。
+      options:
+        - 不影响现有五态和验收规则
+        - 影响状态展示，但不改变验收规则
+        - 影响验收规则
+        - 不确定，需要讨论
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案或补充信息
+      description: 可补充你考虑过的替代方案、示例或相关链接。
+    validations:
+      required: false
