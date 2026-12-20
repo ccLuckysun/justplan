@@ -22,6 +22,7 @@
   <a href="#quickstart">60-second quickstart</a> ·
   <a href="#story">Real comparison</a> ·
   <a href="#comparison">Compare approaches</a> ·
+  <a href="#trust">Security</a> ·
   <a href="#workflow">How it works</a> ·
   <a href="#entry-points">Five entry points</a> ·
   <a href="#reference">Reference</a>
@@ -41,10 +42,12 @@
 **Codex / Cursor / Antigravity & other agents (macOS / Linux, Python 3)**
 
 ```bash
-tmp_dir="$(mktemp -d)" && git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en
+tmp_dir="$(mktemp -d)"
+git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan"
+"$tmp_dir/justplan/install.sh" --agent codex --lang en
 ```
 
-Replace `codex` after `--agent` with `cursor`, `antigravity`, `claude`, `agents`, or `project`.
+Replace `codex` after `--agent` with `cursor`, `antigravity`, `agents`, or `project`.
 
 <details>
 <summary>Other install options (Windows / skills.sh CLI / Ask your AI)</summary>
@@ -57,11 +60,11 @@ Copy the five `justplan-*` directories under the repository's `skills-en/` direc
 
 **skills.sh CLI**
 
-`npx skills add ccLuckysun/justplan` currently installs the Chinese `skills/` directory.
+`npx skills add ccLuckysun/justplan` currently installs the Chinese `skills/` directory. For English skills, use the Claude Code plugin or the --lang en installer above.
 
 **Ask your AI**
 
-Ask your AI to download https://github.com/ccLuckysun/justplan.git, run `./install.sh --lang en --dry-run` first, then install and verify the five English skills.
+Ask your AI to download https://github.com/ccLuckysun/justplan.git, choose a target host such as `--agent codex`, run `./install.sh --lang en --dry-run` first, then install and verify the five English skills.
 
 </details>
 
@@ -183,7 +186,6 @@ There is no required order. Pick the entry point that matches the job. Simple ta
 | [justplan-run](./skills-en/justplan-run/SKILL.md) | Execute or resume a leaf, subtree, or range; accept or reject | `Use justplan-run to execute 2` · `Accept 2.1` |
 | [justplan-check](./skills-en/justplan-check/SKILL.md) | Gather evidence read-only after external or manual changes and align status | `Use justplan-check to verify 2.1 deliverables` |
 
-<a id="advanced-install"></a>
 ## Advanced installation and maintenance
 
 <details>
@@ -204,7 +206,8 @@ Run manual installation from the repository root:
 For one project only, run this from the target project directory:
 
 ```bash
-/path/to/justplan/install.sh --agent project --lang en   # ./.agents/skills in the current project
+/path/to/justplan/install.sh --agent project --lang en
+# ./.agents/skills in the current project
 ```
 
 | `--agent` | Install directory |
@@ -251,13 +254,18 @@ A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, 
 ```markdown
 # Monthly report release
 
-> **Goal**: Publish the monthly report per the approved basis | **Constraints**: raw data is read-only
+> **Goal**: Publish the monthly report per the approved basis
+> **Constraints**: raw data is read-only
 
-- [x] **1** `[AI]` Organize data sources — **Acceptance**: every table traces back to raw data
+- [x] **1** `[AI]` Organize data sources
+  — **Acceptance**: every table traces back to raw data
   - **Verification**: `reports/sources.csv` checked line by line
-- [~] **2** Generate and review the report — **Acceptance**: charts reviewed, release file complete · [spec](./specs/2.md) → `./02-report-release/PLAN.md`
+- [~] **2** Generate and review the report
+  — **Acceptance**: charts reviewed, release file complete
+  · [spec](./specs/2.md) → `./02-report-release/PLAN.md`
   - **Depends on**: `1` accepted
-- [ ] **3** `[Human]` Confirm the release channel — **Acceptance**: channel owner confirmed
+- [ ] **3** `[Human]` Confirm the release channel
+  — **Acceptance**: channel owner confirmed
 
 > Resume queue: 2.1, 2.2, 2.3 | Current: 2.2
 ```
@@ -267,12 +275,18 @@ A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, 
 ```markdown
 # 2 Generate and review the report
 
-- [?] **2.1** `[AI]` Generate the report draft — **Acceptance**: all three charts use 10k CNY units and label their sources
-  - **Verification**: `reports/draft.md` re-checked for unit conversion; the three sources match the data inventory
-- [~] **2.2** `[Human]` Review the report content — **Acceptance**: charts match the body text, no open comments
+- [?] **2.1** `[AI]` Generate the report draft
+  — **Acceptance**: all three charts use 10k CNY units
+  and label their sources
+  - **Verification**: `reports/draft.md` re-checked for unit conversion
+    and the three sources match the data inventory
+- [~] **2.2** `[Human]` Review the report content
+  — **Acceptance**: charts match the body text, no open comments
   - **Depends on**: `2.1` output ready
   - **Note**: draft delivered, waiting for the reviewer to check each chart
-- [ ] **2.3** `[AI]` Verify the complete release file — **Acceptance**: PDF exported from the approved final, complete and readable
+- [ ] **2.3** `[AI]` Verify the complete release file
+  — **Acceptance**: PDF exported from the approved final
+  and complete and readable
   - **Depends on**: `2.1`, `2.2` accepted
 ```
 
@@ -280,7 +294,8 @@ A leaf has five states: `[ ]` to do, `[~]` in progress or paused and resumable, 
 
 ```markdown
 ## Confirmed Requirements
-- All three charts show amounts in 10k CNY units, with the data source listed below each chart.
+- All three charts show amounts in 10k CNY units.
+  The data source is listed below each chart.
 - Human review covers the three charts and the corresponding body text.
 
 ## Reference Context
@@ -317,7 +332,8 @@ Only `## Confirmed Requirements` binds execution and acceptance; child levels in
 
 `justplan-run` owns plan status and gates. `/swarm`, `/teamwork`, or async sub-agents own execution capacity; the two do not conflict.
 
-- When dispatching through `justplan-run`, the main Agent marks the target leaf `[~]`, attaches a complete brief, and requires every worker to treat all of `plans/` as read-only.
+- When dispatching through `justplan-run`, the main Agent marks the target leaf `[~]` and attaches a complete brief.
+  Every worker must treat all of `plans/` as read-only.
 - When an independent worktree or clone cannot see locally ignored `plans/`, the main Agent attaches a read-only plan and spec snapshot.
 - After external or manual development, use `justplan-check` to gather evidence read-only and write `[?]` only after the difference table is confirmed. Alignment leaves a separate acceptance step.
 
@@ -325,11 +341,17 @@ If you often bypass `justplan-run` and call bare `/swarm`, you can optionally pu
 
 ```markdown
 ## When calling an external executor directly
-- Start only one user-specified leaf that is `[ ]` and tagged `[AI]`; never take over a task in progress.
-- Read the root plan, ancestors, the step's plan, and linked specs. If local plans are missing, require a complete read-only snapshot.
-- Verify dependencies, delivery format, and acceptance conditions. Stop at a manual step, a conflict, or an unresolved blocker.
-- Give every collaborator the target ID, goal, ancestor constraints, applicable specs, dependency checks, delivery format, acceptance conditions, and stop rules.
-- Treat all of `plans/` as read-only. Never modify a plan, spec, preview, or progress file.
+- Start only one user-specified leaf that is `[ ]` and tagged `[AI]`.
+  Never take over a task in progress.
+- Read the root plan, ancestors, the step's plan, and linked specs.
+  If local plans are missing, require a complete read-only snapshot.
+- Verify dependencies, delivery format, and acceptance conditions.
+  Stop at a manual step, a conflict, or an unresolved blocker.
+- Give every collaborator the target ID, goal, and ancestor constraints.
+  Include applicable specs, dependency checks, and delivery format.
+  Include acceptance conditions and stop rules.
+- Treat all of `plans/` as read-only.
+  Never modify a plan, spec, preview, or progress file.
 - Return the actual deliverables, verification evidence, and unfinished items.
 ```
 
@@ -357,33 +379,33 @@ If you often bypass `justplan-run` and call bare `/swarm`, you can optionally pu
 
 ```text
 justplan/
-├── .claude-plugin/                    # Claude Code plugin and marketplace manifests
-├── .github/                           # CI workflow and issue/PR templates
-├── .gitattributes                     # GitHub Linguist attributes for source assets
-├── assets/                            # README images, 30-second demo.gif, and HTML sources
-│   ├── hero.png / hero.en.png             # sub2api Kubernetes planning comparison
-│   ├── demo.gif                          # 30-second closed-loop demo in the quickstart
-│   ├── social-preview.png                # 1280x640 share image
+├── .claude-plugin/                # Claude Code plugin and marketplace files
+├── .github/                       # CI and issue/PR templates
+├── .gitattributes                 # GitHub Linguist settings
+├── assets/                        # README images and HTML sources
+│   ├── hero.png / hero.en.png     # Kubernetes planning comparison
+│   ├── demo.gif                   # 30-second quickstart demo
+│   ├── social-preview.png         # 1280x640 share image
 │   └── git-isolation.png / git-isolation.en.png
-├── examples/quick-demo/               # reproducible minimal example
-├── skills/                            # Chinese skills (default)
+├── examples/quick-demo/          # reproducible minimal example
+├── skills/                       # Chinese skills
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
-├── skills-en/                         # English skills with the same five behaviors
-│   ├── .claude-plugin/                   # English plugin manifest and icon
+├── skills-en/                    # English skills
+│   ├── .claude-plugin/           # English plugin manifest and icon
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
-├── install.sh                         # cross-host install and uninstall (--lang zh|en)
-├── skills.sh.json                      # skills.sh skill grouping manifest
-├── CHANGELOG.md                       # release history
-├── CONTRIBUTING.md                    # contribution and bilingual sync rules
-├── SECURITY.md                        # security model and reporting channel
+├── install.sh                    # install and uninstall (--lang zh|en)
+├── skills.sh.json                # skills.sh grouping manifest
+├── CHANGELOG.md                  # release history
+├── CONTRIBUTING.md               # contribution and bilingual rules
+├── SECURITY.md                   # security model and reporting channel
 ├── LICENSE                             # MIT License
 ├── README.md                          # Chinese
 └── README.en.md                      # English

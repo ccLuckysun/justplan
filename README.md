@@ -22,6 +22,7 @@
   <a href="#quickstart">60 秒上手</a> ·
   <a href="#story">真实对比</a> ·
   <a href="#comparison">方案对比</a> ·
+  <a href="#trust">安全边界</a> ·
   <a href="#workflow">工作方式</a> ·
   <a href="#entry-points">五个入口</a> ·
   <a href="#reference">参考</a>
@@ -35,8 +36,10 @@
 **通用一键安装（Codex / Cursor / Claude Code / Antigravity 等）**
 
 ```bash
-npx skills add ccLuckysun/justplan
+npx skills add ccLuckysun/justplan -g
 ```
+
+`-g` 安装到全局；去掉 `-g` 则安装到当前项目。当前安装的是中文版 `skills/`。
 
 **Claude Code 插件安装**
 
@@ -45,14 +48,16 @@ npx skills add ccLuckysun/justplan
 ```
 
 <details>
-<summary>其他安装方式（无 Node.js 脚本安装 / Windows / 英文版 / 让 AI 代装）</summary>
+<summary>其他安装方式（脚本安装 / Windows / 英文版 / 让 AI 代装）</summary>
 
 <br />
 
 **脚本安装（macOS / Linux，需 Python 3）**
 
 ```bash
-tmp_dir="$(mktemp -d)" && git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh
+tmp_dir="$(mktemp -d)"
+git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan"
+"$tmp_dir/justplan/install.sh" --agent codex --lang zh
 ```
 
 将 `--agent` 换成 `claude`、`codex`、`cursor`、`antigravity`、`agents` 或 `project`；将 `--lang` 换成 `en` 即装英文版。
@@ -63,7 +68,7 @@ tmp_dir="$(mktemp -d)" && git clone --depth 1 https://github.com/ccLuckysun/just
 
 **让 AI 代装**
 
-请让 AI 下载 https://github.com/ccLuckysun/justplan.git，先运行 `./install.sh --lang zh --dry-run` 预演，再安装 5 个中文版 Skill 并核验结果。
+请让 AI 下载 https://github.com/ccLuckysun/justplan.git，指定目标宿主（如 `--agent codex`），先运行 `./install.sh --lang zh --dry-run` 预演，再安装 5 个中文版 Skill 并核验结果。
 
 </details>
 
@@ -185,7 +190,6 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 | [justplan-run](./skills/justplan-run/SKILL.md) | 执行或续跑某个叶、子树、区间；验收或打回 | `用 justplan-run 执行 2` · `验收通过 2.1` |
 | [justplan-check](./skills/justplan-check/SKILL.md) | 外部 AI 或手工改完代码后，只读取证并对齐状态 | `用 justplan-check 核对 2.1 的交付物` |
 
-<a id="advanced-install"></a>
 ## 高级安装与维护
 
 <details>
@@ -206,7 +210,8 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 需要装到单个项目时，请在目标项目目录运行：
 
 ```bash
-/path/to/justplan/install.sh --agent project --lang zh   # 当前项目的 ./.agents/skills
+/path/to/justplan/install.sh --agent project --lang zh
+# 当前项目的 ./.agents/skills
 ```
 
 | `--agent` | 安装目录 |
@@ -253,13 +258,18 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 ```markdown
 # 月报发布
 
-> **目标**：按审定口径发布月报 ｜ **约束**：原始数据只读
+> **目标**：按审定口径发布月报
+> **约束**：原始数据只读
 
-- [x] **1** `[AI]` 整理数据源 — **验收**：每张表都能追溯到原始数据
+- [x] **1** `[AI]` 整理数据源
+  — **验收**：每张表都能追溯到原始数据
   - **验证**：`reports/sources.csv` 已逐条核对
-- [~] **2** 生成并审阅报告 — **验收**：图表经审核，发布文件完整 · [需求](./specs/2.md) → `./02-报告发布/PLAN.md`
+- [~] **2** 生成并审阅报告
+  — **验收**：图表经审核，发布文件完整
+  · [需求](./specs/2.md) → `./02-报告发布/PLAN.md`
   - **依赖**：`1` 已验收
-- [ ] **3** `[人工]` 确认发布渠道 — **验收**：渠道负责人已确认
+- [ ] **3** `[人工]` 确认发布渠道
+  — **验收**：渠道负责人已确认
 
 > 续跑队列：2.1, 2.2, 2.3 ｜ 当前：2.2
 ```
@@ -269,12 +279,15 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 ```markdown
 # 2 生成并审阅报告
 
-- [?] **2.1** `[AI]` 生成报告草稿 — **验收**：三张图都用万元并标明来源
+- [?] **2.1** `[AI]` 生成报告草稿
+  — **验收**：三张图都用万元并标明来源
   - **验证**：`reports/draft.md` 已复核金额换算，三处来源与数据清单一致
-- [~] **2.2** `[人工]` 审阅报告内容 — **验收**：图表与正文一致，没有待改意见
+- [~] **2.2** `[人工]` 审阅报告内容
+  — **验收**：图表与正文一致，没有待改意见
   - **依赖**：`2.1` 产出可用
   - **记录**：草稿已交付，等审阅人逐图核对
-- [ ] **2.3** `[AI]` 核验完整发布文件 — **验收**：按审定稿导出 PDF，图文齐全可读
+- [ ] **2.3** `[AI]` 核验完整发布文件
+  — **验收**：按审定稿导出 PDF，图文齐全可读
   - **依赖**：`2.1`、`2.2` 已验收
 ```
 
@@ -319,7 +332,8 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 `justplan-run` 管计划状态与门禁；`/swarm`、`/teamwork` 或异步子 Agent 管执行算力，两者互不冲突。
 
-- 通过 `justplan-run` 派发时，主 Agent 先把目标叶写为 `[~]`，再附完整简报，并要求所有 worker **只读整个 `plans/`**。
+- 通过 `justplan-run` 派发时，主 Agent 先把目标叶写为 `[~]`，再附完整简报。
+  要求所有 worker **只读整个 `plans/`**。
 - 独立 worktree / clone 看不到被本地忽略的 `plans/` 时，主 Agent 会附带只读计划与需求快照。
 - 外部或手工开发完成后，用 `justplan-check` 只读取证，确认差异表后才写回 `[?]`。对齐后仍需单独验收。
 
@@ -330,7 +344,8 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 - 仅启动用户指定的一个 `[ ]` 且标有 `[AI]` 的叶，不接管进行中的任务。
 - 读根计划、祖先和本步计划及关联需求。缺本地计划时须有完整只读快照。
 - 核实依赖、交付格式和验收条件。遇人工操作、冲突或未决障碍即停。
-- 给每个协作者说明目标 ID、目标、祖先约束、适用需求、依赖核验结果、交付格式、验收条件及停止规则。
+- 给每个协作者说明目标 ID、目标、祖先约束和适用需求。
+  说明依赖核验结果、交付格式、验收条件及停止规则。
 - 整个 `plans/` 只读，禁止修改任何计划、需求、预览或进度文件。
 - 返回实际交付物、验证证据和未完成项。
 ```
@@ -359,32 +374,32 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 ```text
 justplan/
-├── .claude-plugin/               # Claude Code 插件与市场清单
-├── .github/                      # CI 工作流与 issue/PR 模板
-├── .gitattributes                # 源素材的 GitHub Linguist 属性
-├── assets/                       # README 配图、30 秒 demo.gif 及 HTML 源文件
-│   ├── hero.png / hero.en.png       # sub2api Kubernetes 多副本计划方式对比图
-│   ├── demo.gif                      # 60 秒上手卡片中的 30 秒闭环演示
-│   ├── social-preview.png            # 1280×640 对外分享图
+├── .claude-plugin/               # Claude Code 插件与市场文件
+├── .github/                      # CI 与 issue/PR 模板
+├── .gitattributes                # GitHub Linguist 属性
+├── assets/                       # README 配图与 HTML 源文件
+│   ├── hero.png / hero.en.png    # Kubernetes 计划对比图
+│   ├── demo.gif                  # 30 秒闭环演示
+│   ├── social-preview.png        # 1280×640 分享图
 │   └── git-isolation.png / git-isolation.en.png
-├── examples/quick-demo/          # 可复现的最小样例
-├── skills/                       # 中文技能（默认）
+├── examples/quick-demo/          # 可复现最小样例
+├── skills/                       # 中文技能
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
-├── skills-en/                    # 英文技能（同样 5 个，行为一致）
-│   ├── .claude-plugin/              # 英文插件清单与图标
+├── skills-en/                    # 英文技能
+│   ├── .claude-plugin/           # 英文插件清单与图标
 │   ├── justplan-init/SKILL.md
 │   ├── justplan-discuss/SKILL.md
 │   ├── justplan-phase/SKILL.md
 │   ├── justplan-run/SKILL.md
 │   └── justplan-check/SKILL.md
-├── install.sh                    # 跨宿主安装与卸载脚本（--lang zh|en）
-├── skills.sh.json                 # skills.sh 技能分组清单
-├── CHANGELOG.md                  # 版本变更记录
-├── CONTRIBUTING.md               # 贡献与双语同步规范
+├── install.sh                    # 安装与卸载脚本（--lang zh|en）
+├── skills.sh.json                # skills.sh 分组清单
+├── CHANGELOG.md                  # 版本记录
+├── CONTRIBUTING.md               # 贡献与双语规范
 ├── SECURITY.md                   # 安全模型与报告渠道
 ├── LICENSE                       # MIT License
 ├── README.md                     # 中文
