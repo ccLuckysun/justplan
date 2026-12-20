@@ -1,0 +1,43 @@
+name: Showcase
+description: 晒出你的进度树或实战案例
+title: "[Showcase] "
+labels:
+  - showcase
+body:
+  - type: input
+    id: project-type
+    attributes:
+      label: 项目类型
+      description: 例如 Web 应用、数据分析、自动化脚本或开源项目。
+      placeholder: Web 应用
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 使用的宿主 Agent
+      options:
+        - Claude Code
+        - Codex
+        - Cursor
+        - Antigravity
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: progress-tree
+    attributes:
+      label: 计划截图或片段
+      description: 请粘贴进度树、计划片段、截图或案例链接。注意隐藏密钥和敏感信息。
+      placeholder: |
+        粘贴截图、Markdown 片段或链接
+    validations:
+      required: true
+  - type: textarea
+    id: biggest-takeaway
+    attributes:
+      label: 最大收获
+      description: 哪个流程、检查点或协作方式最有帮助？
+      placeholder: 我最大的收获是……
+    validations:
+      required: true

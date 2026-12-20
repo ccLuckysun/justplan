@@ -1,0 +1,66 @@
+name: Bug report
+description: 报告安装、运行或宿主集成问题
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: dropdown
+    id: host
+    attributes:
+      label: 宿主 Agent
+      description: 请选择出现问题的宿主 Agent。
+      options:
+        - Claude Code
+        - Codex
+        - Cursor
+        - Antigravity
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: 操作系统
+      description: 请填写系统名称和版本，例如 macOS 15、Ubuntu 24.04 或 Windows 11。
+      placeholder: macOS 15.0
+    validations:
+      required: true
+  - type: dropdown
+    id: installation-method
+    attributes:
+      label: 安装方式
+      options:
+        - install.sh
+        - Claude Code Marketplace
+        - 手动复制 skills/ 或 skills-en/
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 请按顺序列出从干净环境到问题出现的操作，并附上相关命令。
+      placeholder: |
+        1. 执行 ...
+        2. 选择 ...
+        3. 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: error-output
+    attributes:
+      label: 报错输出
+      description: 请粘贴完整的报错、日志或截图链接，并用代码块包住文本。
+      render: shell
+      placeholder: |
+        粘贴终端输出或日志
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 其他上下文
+      description: 可补充相关配置、最小复现仓库或已经尝试的处理方式。
+    validations:
+      required: false

@@ -1,0 +1,242 @@
+name: Static checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check skills bilingual consistency and frontmatter
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          repo = Path.cwd()
+          zh_root = repo / "skills"
+          en_root = repo / "skills-en"
+
+          def skill_names(root):
+              if not root.is_dir():
+                  raise SystemExit(f"missing skills directory: {root}")
+              return {path.name for path in root.iterdir() if path.is_dir()}
+
+          zh_names = skill_names(zh_root)
+          en_names = skill_names(en_root)
+          if zh_names != en_names:
+              print(f"skills/: {sorted(zh_names)}")
+              print(f"skills-en/: {sorted(en_names)}")
+              raise SystemExit("skills/ and skills-en/ subdirectory sets differ")
+
+          field_pattern = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
+
+          def check_frontmatter(path):
+              lines = path.read_text(encoding="utf-8").splitlines()
+              if not lines or lines[0].strip() != "---":
+                  raise SystemExit(f"{path}: missing YAML frontmatter opening ---")
+              closing = next(
+                  (index for index, line in enumerate(lines[1:], start=1)
+                   if line.strip() == "---"),
+                  None,
+              )
+              if closing is None:
+                  raise SystemExit(f"{path}: missing YAML frontmatter closing ---")
+
+              values = {}
+              for line in lines[1:closing]:
+                  if line[:1].isspace():
+                      continue
+                  match = field_pattern.match(line)
+                  if match and match.group(1) in {"name", "description"}:
+                      values[match.group(1)] = match.group(2).strip("'\"").strip()
+
+              for field in ("name", "description"):
+                  if not values.get(field) or values[field] in {"null", "~"}:
+                      raise SystemExit(f"{path}: frontmatter {field} must be non-empty")
+
+          for root in (zh_root, en_root):
+              for name in sorted(zh_names):
+                  skill_file = root / name / "SKILL.md"
+                  if not skill_file.is_file():
+                      raise SystemExit(f"missing skill file: {skill_file}")
+                  check_frontmatter(skill_file)
+
+          print(f"Skills directory sets match: {sorted(zh_names)}")
+          print(f"Checked {len(zh_names) * 2} SKILL.md frontmatter blocks")
+          PY
+
+      - name: Validate plugin and marketplace JSON
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          repo = Path.cwd().resolve()
+          required = [
+              repo / ".claude-plugin" / "marketplace.json",
+              repo / ".claude-plugin" / "plugin.json",
+          ]
+          optional = [
+              repo / "skills-en" / ".claude-plugin" / "plugin.json",
+              repo / "skills.sh.json",
+          ]
+
+          def load_json(path):
+              try:
+                  value = json.loads(path.read_text(encoding="utf-8"))
+              except FileNotFoundError:
+                  raise SystemExit(f"missing JSON file: {path}")
+              except json.JSONDecodeError as error:
+                  raise SystemExit(f"invalid JSON in {path}: {error}")
+              print(f"Valid JSON: {path.relative_to(repo)}")
+              return value
+
+          for path in required:
+              if not path.is_file():
+                  raise SystemExit(f"missing required JSON file: {path}")
+              load_json(path)
+          for path in optional:
+              if path.exists():
+                  if not path.is_file():
+                      raise SystemExit(f"JSON path is not a file: {path}")
+                  load_json(path)
+
+          marketplace_path = repo / ".claude-plugin" / "marketplace.json"
+          marketplace = load_json(marketplace_path)
+          if not isinstance(marketplace, dict) or not isinstance(marketplace.get("plugins"), list):
+              raise SystemExit("marketplace.json must contain a plugins array")
+
+          def resolve_repo_path(base, raw, label):
+              if not isinstance(raw, str) or not raw.strip():
+                  raise SystemExit(f"{label} must be a non-empty path string")
+              candidate = Path(raw)
+              if not candidate.is_absolute():
+                  candidate = base / candidate
+              candidate = candidate.resolve()
+              try:
+                  candidate.relative_to(repo)
+              except ValueError:
+                  raise SystemExit(f"{label} points outside the repository: {raw}")
+              if not candidate.exists():
+                  raise SystemExit(f"{label} does not exist: {raw}")
+              return candidate
+
+          for index, plugin in enumerate(marketplace["plugins"]):
+              if not isinstance(plugin, dict):
+                  raise SystemExit(f"marketplace.plugins[{index}] must be an object")
+              source = resolve_repo_path(repo, plugin.get("source"),
+                                         f"marketplace.plugins[{index}].source")
+              print(f"marketplace.plugins[{index}].source -> {source.relative_to(repo)}")
+              skills = plugin.get("skills", [])
+              if skills is None:
+                  skills = []
+              if not isinstance(skills, list):
+                  raise SystemExit(f"marketplace.plugins[{index}].skills must be an array")
+              for skill_index, skill in enumerate(skills):
+                  skill_path = resolve_repo_path(
+                      source,
+                      skill,
+                      f"marketplace.plugins[{index}].skills[{skill_index}]",
+                  )
+                  print(
+                      f"marketplace.plugins[{index}].skills[{skill_index}] -> "
+                      f"{skill_path.relative_to(repo)}"
+                  )
+
+          print("Marketplace source and skill paths exist")
+          PY
+
+      - name: Smoke-test install script in dry-run mode
+        run: |
+          bash -n install.sh
+          smoke_root="$(mktemp -d)"
+          for lang in zh en; do
+            target="${smoke_root}/target-${lang}"
+            HOME="${smoke_root}/home-${lang}" \
+              ./install.sh --dry-run --target "${target}" --lang "${lang}"
+            if [[ -e "${target}" ]]; then
+              echo "dry-run created target directory: ${target}" >&2
+              exit 1
+            fi
+          done
+          echo "install.sh syntax and zh/en dry-run checks passed"
+
+      - name: Check README relative links
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          import re
+
+          repo = Path.cwd().resolve()
+          markdown_link = re.compile(
+              r"!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+['\"][^)]*['\"])?\)"
+          )
+          html_link = re.compile(r"\b(?:href|src)\s*=\s*['\"]([^'\"]+)['\"]", re.IGNORECASE)
+
+          def targets_in_line(line):
+              for match in markdown_link.finditer(line):
+                  yield match.group(1) or match.group(2)
+              for match in html_link.finditer(line):
+                  yield match.group(1)
+
+          def check_readme(path):
+              in_fence = False
+              checked = 0
+              missing = []
+              for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                  stripped = line.lstrip()
+                  if stripped.startswith("```") or stripped.startswith("~~~"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  for raw_target in targets_in_line(line):
+                      parsed = urlsplit(raw_target)
+                      if (
+                          not raw_target
+                          or raw_target.startswith("#")
+                          or parsed.scheme in {"http", "https", "mailto"}
+                          or raw_target.startswith("//")
+                          or parsed.path.startswith("/")
+                      ):
+                          continue
+                      relative_path = unquote(parsed.path)
+                      if not relative_path:
+                          continue
+                      candidate = (path.parent / relative_path).resolve()
+                      try:
+                          candidate.relative_to(repo)
+                      except ValueError:
+                          missing.append((line_number, raw_target, "outside repository"))
+                          continue
+                      checked += 1
+                      if not candidate.exists():
+                          missing.append((line_number, raw_target, str(candidate.relative_to(repo))))
+
+              if missing:
+                  for line_number, target, detail in missing:
+                      print(f"{path}:{line_number}: {target} ({detail})")
+                  raise SystemExit(f"{path}: missing or unsafe relative link target")
+              print(f"{path.relative_to(repo)}: checked {checked} local relative links")
+
+          for readme in (repo / "README.md", repo / "README.en.md"):
+              if not readme.is_file():
+                  raise SystemExit(f"missing README: {readme}")
+              check_readme(readme)
+          PY
