@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  Settle the plan before work starts, give AI small steps to execute, then review and accept each result yourself.<br />
-  Sketch the frame first and split on demand, review the result before approving, and keep the process out of Git.
+  Plan first so people can scan each step's delivery, then you or Orca Bot can dispatch and accept one step at a time.<br />
+  Keep it light, expand details as needed, and pause or resume. There is no need to finish everything at once or pollute Git.
 </p>
 
 <p align="center"><em>Plan first, execute in small steps, and accept evidence before AI moves on.</em></p>
@@ -95,13 +95,13 @@ Accept 1
 <a id="story"></a>
 ## Why not a raw AI plan? A real comparison (487 lines vs 9 steps)
 
-A raw AI output once produced a **487-line plan nobody wanted to read**. `justplan` turned the same work into **3 phases and 9 steps**, each with an owner, acceptance criteria, and evidence. I ended up reading **9 lines**, while keeping the whole picture and a clear stop point at every step.
+A raw AI output once produced a **487-line plan nobody wanted to read**. `justplan` first shaped the same work into **3 phases and 9 steps**. Each step starts with its owner, goal, expected delivery, and acceptance criteria. I read only **9 lines** and still kept the whole picture, while details and execution could unfold step by step.
 
 <p align="center">
   <img src="./assets/hero.en.png" alt="sub2api Kubernetes multi-replica migration and rollout: a verbose raw AI plan on the left versus justplan's three-phase, nine-step tree with sub-plan pointers and review ownership" width="100%" />
 </p>
 
-The image is a real `sub2api` Kubernetes multi-replica migration and rollout example. The left side piles implementation details into a long document. The right side keeps only a readable, interruptible, reviewable structure and expands details when they are actually needed.
+The image is a real `sub2api` Kubernetes multi-replica migration and rollout example. The left side piles implementation details into a long document. The right side keeps only a readable, interruptible, reviewable structure. Expand details when a step is ready, pause when needed, and resume later instead of trying to finish everything at once.
 
 <a id="comparison"></a>
 ## justplan vs native Plan Mode and similar tools
@@ -113,8 +113,15 @@ The image is a real `sub2api` Kubernetes multi-replica migration and rollout exa
 | Who accepts the work and whether AI self-review is blocked | The Agent first provides `[?]` and evidence; a human or independent review is required before `[x]` | Some tools let the same Agent mark work complete, with independent acceptance depending on host settings |
 | Recursive splitting on demand | Any phase can be expanded to any depth, with details moved into `specs/` when needed | Often expanded once or limited to a few levels, depending on the tool |
 | Whether process files pollute Git | Plans go to local `.git/info/exclude` by default and stay out of commits | May write project files or require users to configure ignore rules themselves |
+| Lightweight and coordinator-friendly | A pure Markdown plan tree plus acceptance gates, with no executor attached. Orca Bot or another coordinator can read the tree, dispatch one step, and route independent review | Heavy frameworks often bundle roles, an orchestrator, and a runtime, which can compete with an existing coordinator for control |
 
 This is a high-level boundary comparison. Exact behavior depends on the host version and configuration.
+
+### Who it is for
+
+- People and teams that want stages, goals, and expected delivery clear before expanding details on demand.
+- Teams that want Orca Bot or another coordinator (`/swarm`, a multi-agent workflow) to read the tree and dispatch one step at a time, while execution agents provide `[?]` evidence and an independent reviewer or human gates `[x]`.
+- Work that can advance one or two steps at a time. Pause naturally at `[Human]` or when context or quota changes, then resume later without aiming for one-shot full automation.
 
 ### Who it is not for
 
