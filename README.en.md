@@ -32,17 +32,38 @@
 
 ### 1. Install in one line
 
-Copy one line for your host. `zh` is the Chinese edition and `en` is the English edition. Claude Code uses plugin commands, and `npx skills add` is handled directly by the skills CLI without calling `install.sh`; the other host commands create a temporary directory with `mktemp -d`, fetch the repository from GitHub, and run the installer.
+**Claude Code plugin**
 
-| Host | Chinese edition | English edition |
-|---|---|---|
-| Claude Code | `/plugin install justplan --marketplace ccLuckysun/justplan` | `/plugin install justplan-en --marketplace ccLuckysun/justplan` |
-| Codex | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en` |
-| Cursor | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang en` |
-| Antigravity | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang en` |
-| Any compatible host | `npx skills add ccLuckysun/justplan` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent agents --lang en` |
+```text
+/plugin install justplan-en --marketplace ccLuckysun/justplan
+```
 
-**Windows users can copy the five directories under `skills/` or `skills-en/` directly into the host skills directory.** `install.sh` supports macOS/Linux only. The five `SKILL.md` files have no runtime dependencies.
+**Codex / Cursor / Antigravity & other agents (macOS / Linux, Python 3)**
+
+```bash
+tmp_dir="$(mktemp -d)" && git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en
+```
+
+Replace `codex` after `--agent` with `cursor`, `antigravity`, `claude`, `agents`, or `project`.
+
+<details>
+<summary>Other install options (Windows / skills.sh CLI / Ask your AI)</summary>
+
+<br />
+
+**Windows**
+
+Copy the five `justplan-*` directories under the repository's `skills-en/` directly into the host skills directory. The skill files have no runtime dependencies.
+
+**skills.sh CLI**
+
+`npx skills add ccLuckysun/justplan` currently installs the Chinese `skills/` directory.
+
+**Ask your AI**
+
+Ask your AI to download https://github.com/ccLuckysun/justplan.git, run `./install.sh --lang en --dry-run` first, then install and verify the five English skills.
+
+</details>
 
 ### 2. Tell your Agent one sentence
 
@@ -133,7 +154,7 @@ Using “monthly report release” as the example, a handful of sentences run th
 
 | You say | What happens |
 |---|---|
-| `Use justplan-init to plan the monthly report release. Organize the data sources first, I'll review the report, and I'll confirm the release channel last.` | After user confirmation, writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
+| `Use justplan-init to plan the monthly report.`<br />Organize the data sources first, let me review the report, and confirm the release channel last. | After user confirmation, writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
 | `Use justplan-run to execute 1` | The root `[AI]` leaf runs to `[?]` with evidence and waits for you |
 | `Accept 1` | It marks `[x]` only after you have looked at the deliverable |
 | `Use justplan-phase to split 2, hand me the draft for review` | Writes `plans/02-report-release/PLAN.md` and only splits the step |
@@ -169,12 +190,6 @@ There is no required order. Pick the entry point that matches the job. Simple ta
 <summary><b>Show install parameters, project-local installation, and uninstall</b></summary>
 
 <br />
-
-If you want your Agent to install it, copy this sentence:
-
-```text
-Download https://github.com/ccLuckysun/justplan.git to a temporary directory, run ./install.sh --lang en --dry-run first to check for conflicts, then install the five English skills, verify the result, and remove the temporary directory.
-```
 
 Run manual installation from the repository root:
 

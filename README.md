@@ -32,17 +32,40 @@
 
 ### 1. 一行安装
 
-按宿主复制一行即可。`zh` 是中文版，`en` 是英文版。Claude Code 使用插件命令，`npx skills add` 由 skills CLI 直接处理，不调用 `install.sh`；其他宿主命令会用 `mktemp -d` 创建临时目录，从 GitHub 取得仓库并运行安装脚本。
+**通用一键安装（Codex / Cursor / Claude Code / Antigravity 等）**
 
-| 宿主 | 中文版 | 英文版 |
-|---|---|---|
-| Claude Code | `/plugin install justplan --marketplace ccLuckysun/justplan` | `/plugin install justplan-en --marketplace ccLuckysun/justplan` |
-| Codex | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang en` |
-| Cursor | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent cursor --lang en` |
-| Antigravity | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang zh` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent antigravity --lang en` |
-| 通用宿主 | `npx skills add ccLuckysun/justplan` | `tmp_dir="$(mktemp -d)" && git clone https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent agents --lang en` |
+```bash
+npx skills add ccLuckysun/justplan
+```
 
-**Windows 用户直接复制 `skills/` 或 `skills-en/` 下的 5 个目录到宿主技能目录即可。** `install.sh` 仅支持 macOS/Linux；这 5 个 `SKILL.md` 没有运行时依赖。
+**Claude Code 插件安装**
+
+```text
+/plugin install justplan --marketplace ccLuckysun/justplan
+```
+
+<details>
+<summary>其他安装方式（无 Node.js 脚本安装 / Windows / 英文版 / 让 AI 代装）</summary>
+
+<br />
+
+**脚本安装（macOS / Linux，需 Python 3）**
+
+```bash
+tmp_dir="$(mktemp -d)" && git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justplan" && "$tmp_dir/justplan/install.sh" --agent codex --lang zh
+```
+
+将 `--agent` 换成 `claude`、`codex`、`cursor`、`antigravity`、`agents` 或 `project`；将 `--lang` 换成 `en` 即装英文版。
+
+**Windows**
+
+直接复制仓库内 `skills/`（英文版用 `skills-en/`）下的 5 个 `justplan-*` 目录到宿主的 skills 目录。安装脚本仅支持 macOS/Linux，Skill 文件没有运行时依赖。
+
+**让 AI 代装**
+
+请让 AI 下载 https://github.com/ccLuckysun/justplan.git，先运行 `./install.sh --lang zh --dry-run` 预演，再安装 5 个中文版 Skill 并核验结果。
+
+</details>
 
 ### 2. 对 Agent 说一句
 
@@ -133,7 +156,7 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 | 你说 | 发生什么 |
 |---|---|
-| `用 justplan-init 规划月报发布。先整理数据源，报告由我审核，最后由我确认发布渠道。` | 经用户确认后写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
+| `用 justplan-init 规划月报发布。`<br />先整理数据源，报告由我审核，最后由我确认发布渠道。 | 经用户确认后写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
 | `用 justplan-run 执行 1` | 根级 `[AI]` 叶直接跑完标 `[?]`，附上证据等你确认 |
 | `验收通过 1` | 你看过产物后它才标 `[x]` |
 | `用 justplan-phase 拆分 2，草稿交给我审阅` | 生成子计划 `plans/02-报告发布/PLAN.md`，只做拆分，不执行任务 |
@@ -169,12 +192,6 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 <summary><b>展开安装参数、项目级安装和卸载说明</b></summary>
 
 <br />
-
-如果希望让 Agent 帮忙安装，可以复制下面这段：
-
-```text
-帮我下载 https://github.com/ccLuckysun/justplan.git 到临时目录，先用 ./install.sh --lang zh --dry-run 预演确认无冲突，再正式安装 5 个中文版 Skill，核验结果后清理临时目录。
-```
 
 手动安装从仓库根目录运行：
 
