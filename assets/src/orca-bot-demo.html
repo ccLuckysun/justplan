@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1100, initial-scale=1">
+<title>justplan · Orca Bot orchestration</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #0f151d;
+    --panel-2: #111922;
+    --line: #25303b;
+    --text: #f0f6fc;
+    --soft: #c9d1d9;
+    --muted: #8b949e;
+    --dim: #6e7681;
+    --blue: #79c0ff;
+    --green: #56d364;
+    --lime: #7ee787;
+    --yellow: #e3b341;
+    --purple: #d2a8ff;
+    --red: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html, body { width: 1100px; height: 640px; margin: 0; overflow: hidden; }
+  body {
+    color: var(--text);
+    background: #0b1017;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1100px; height: 640px; padding: 14px;
+    background:
+      radial-gradient(580px 390px at -4% -10%, rgba(56,139,253,.28), transparent 72%),
+      radial-gradient(600px 360px at 102% 104%, rgba(63,185,80,.19), transparent 72%),
+      linear-gradient(145deg, #101822 0%, #0b1017 58%, #0d161b 100%);
+  }
+  .window {
+    width: 1072px; height: 612px; overflow: hidden; border-radius: 17px;
+    background: var(--panel); box-shadow: 0 26px 64px rgba(0,0,0,.46), inset 0 0 0 1px #2b3643;
+  }
+  .titlebar {
+    height: 52px; display: grid; grid-template-columns: 190px 1fr 190px; align-items: center;
+    padding: 0 20px; background: #161b22; border-bottom: 1px solid #21262d;
+  }
+  .lights { display: flex; gap: 8px; align-items: center; }
+  .lights i { width: 12px; height: 12px; display: block; border-radius: 50%; }
+  .title { justify-self: center; color: #c9d1d9; font-size: 14px; font-weight: 650; letter-spacing: .18px; white-space: nowrap; }
+  .scene-meta { justify-self: end; color: #7d8590; font: 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .body { height: 560px; display: grid; grid-template-columns: 42% 58%; }
+  .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1px solid #21262d; }
+  .panel-head {
+    height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 21px; background: #11161d; border-bottom: 1px solid #202832;
+  }
+  .head-left { min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .eyebrow { color: var(--muted); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .55px; }
+  .filename { color: var(--soft); font: 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
+  .live-chip { color: var(--green); background: rgba(63,185,80,.12); border: 1px solid rgba(63,185,80,.28); border-radius: 5px; padding: 4px 7px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .stage-chip { color: var(--blue); font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
+  .plan-main { min-height: 0; flex: 1; padding: 18px 18px 15px; background: #0e141b; }
+  .plan-card { height: 100%; padding: 17px 15px 14px; border-radius: 11px; background: #111a23; box-shadow: inset 0 0 0 1px #27323d, 0 10px 24px rgba(0,0,0,.14); }
+  .plan-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .plan-title strong { color: var(--text); font-size: 15px; letter-spacing: .1px; }
+  .plan-title span { color: var(--dim); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .plan-subtitle { color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; padding-bottom: 12px; border-bottom: 1px solid #24303a; }
+  .tree { margin-top: 12px; display: grid; gap: 8px; }
+  .row { position: relative; padding: 9px 9px 9px 10px; border: 1px solid transparent; border-radius: 8px; min-height: 72px; background: rgba(13,18,24,.38); }
+  .row.current { border-color: rgba(121,192,255,.45); background: rgba(56,139,253,.09); box-shadow: 0 0 0 1px rgba(121,192,255,.06), 0 5px 17px rgba(0,0,0,.13); }
+  .row.waiting { border-color: rgba(227,179,65,.38); background: rgba(227,179,65,.07); }
+  .row-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .status { width: 29px; flex: none; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .status.todo { color: var(--dim); } .status.working { color: var(--yellow); } .status.question { color: var(--blue); } .status.done { color: var(--green); }
+  .step-id { color: var(--text); font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tag { flex: none; display: inline-block; padding: 2px 5px 3px; border-radius: 4px; font-size: 10px; line-height: 13px; font-weight: 700; white-space: nowrap; }
+  .tag.ai { color: var(--blue); background: rgba(88,166,255,.13); box-shadow: inset 0 0 0 1px rgba(88,166,255,.28); }
+  .tag.review { color: var(--purple); background: rgba(210,168,255,.12); box-shadow: inset 0 0 0 1px rgba(210,168,255,.27); }
+  .tag.machine { color: var(--green); background: rgba(63,185,80,.12); box-shadow: inset 0 0 0 1px rgba(63,185,80,.27); }
+  .tag.human { color: var(--yellow); background: rgba(227,179,65,.13); box-shadow: inset 0 0 0 1px rgba(227,179,65,.28); }
+  .step-name { margin-top: 6px; color: var(--soft); font-size: 12.5px; line-height: 17px; }
+  .step-expect { margin-top: 3px; color: var(--muted); font-size: 10.5px; line-height: 15px; }
+  .step-expect b { color: #a5d6ff; font-weight: 600; }
+  .queue-bar { height: 78px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 20px; background: #10161d; border-top: 1px solid #202a34; }
+  .queue-label { color: var(--muted); font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .2px; }
+  .queue-line { display: flex; align-items: center; gap: 8px; font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .queue-step { color: var(--dim); } .queue-step.active { color: var(--blue); } .queue-step.done { color: var(--green); }
+  .arrow { color: #4b5561; }
+  .workbench-head { height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 21px; background: #11161d; border-bottom: 1px solid #202832; }
+  .workbench-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .orca-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #0b1017; background: linear-gradient(135deg, #79c0ff, #56d364); font-size: 16px; font-weight: 800; box-shadow: 0 4px 14px rgba(86,211,100,.2); }
+  .workbench-title > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .workbench-title strong { color: var(--text); font-size: 16px; white-space: nowrap; } .workbench-title span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .right-main { min-height: 0; flex: 1; padding: 14px 17px 13px; background: #0e141b; }
+  .scene-card { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 11px; background: #111a23; box-shadow: inset 0 0 0 1px #27323d, 0 10px 24px rgba(0,0,0,.14); }
+  .scene-banner { min-height: 57px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 15px; background: linear-gradient(90deg, rgba(56,139,253,.12), rgba(56,139,253,0)); border-bottom: 1px solid #25303b; }
+  .scene-number { color: var(--blue); font: 700 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: .45px; }
+  .scene-heading { margin-top: 2px; color: var(--text); font-size: 14px; font-weight: 700; }
+  .scene-note { max-width: 270px; color: var(--muted); font-size: 10.5px; line-height: 14px; text-align: right; }
+  .conversation { min-height: 0; flex: 1; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+  .bubble { max-width: 84%; padding: 9px 11px; border-radius: 9px; font-size: 12px; line-height: 17px; }
+  .bubble.user { align-self: flex-end; color: #dbeafe; background: rgba(56,139,253,.18); box-shadow: inset 0 0 0 1px rgba(121,192,255,.26); }
+  .bubble.bot { align-self: flex-start; color: var(--soft); background: #17212b; box-shadow: inset 0 0 0 1px #2b3945; }
+  .bubble.bot strong { color: var(--text); font-weight: 700; }
+  .bubble .mono { color: #a5d6ff; font: 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .bubble .ok { color: var(--lime); font-weight: 700; }
+  .bubble .warn { color: #ffd580; font-weight: 700; }
+  .action { align-self: flex-start; width: 88%; padding: 10px 11px; border-radius: 9px; background: #101820; box-shadow: inset 0 0 0 1px #2b3945; }
+  .action.blue { box-shadow: inset 0 0 0 1px rgba(121,192,255,.38); background: rgba(56,139,253,.07); }
+  .action.green { box-shadow: inset 0 0 0 1px rgba(86,211,100,.36); background: rgba(63,185,80,.07); }
+  .action.yellow { box-shadow: inset 0 0 0 1px rgba(227,179,65,.42); background: rgba(227,179,65,.065); }
+  .action.purple { box-shadow: inset 0 0 0 1px rgba(210,168,255,.36); background: rgba(210,168,255,.06); }
+  .action-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .action-title { color: var(--text); font-size: 12px; font-weight: 700; }
+  .action-kicker { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .action-body { margin-top: 6px; color: var(--soft); font-size: 11px; line-height: 16px; }
+  .action-body .mono { color: #a5d6ff; font: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .action-body .green-text { color: var(--lime); font-weight: 650; }
+  .action-body .yellow-text { color: #ffd580; font-weight: 650; }
+  .worker { display: inline-flex; align-items: center; gap: 6px; margin-right: 7px; padding: 2px 6px; border-radius: 4px; font: 700 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .worker.codex { color: var(--blue); background: rgba(88,166,255,.13); } .worker.claude { color: var(--purple); background: rgba(210,168,255,.13); }
+  .worker-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .receipt { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid #25303b; color: var(--dim); font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .receipt .live { color: var(--green); } .receipt .live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .footer { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; color: var(--dim); background: #10161d; border-top: 1px solid #202a34; font: 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .footer .good { color: var(--green); }
+  .footer .pause { color: var(--yellow); }
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="canvas"><section class="window">
+  <header class="titlebar">
+    <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div class="title" id="appTitle">justplan · Orca Bot 总控工作台</div>
+    <div class="scene-meta" id="sceneMeta">LIVE · scene 1 / 5</div>
+  </header>
+  <div class="body">
+    <section class="panel">
+      <header class="panel-head">
+        <div class="head-left"><span class="live-chip" id="planChip">LIVE</span><span class="filename">plans/PLAN.md</span></div>
+        <span class="eyebrow" id="planEyebrow">PROGRESS TREE</span>
+      </header>
+      <div class="plan-main"><div class="plan-card">
+        <div class="plan-title"><strong id="planTitle">阶段 1 · 交付进度</strong><span id="planUpdated">just updated</span></div>
+        <div class="plan-subtitle" id="planSubtitle">状态由验收写入 · 计划与业务提交隔离</div>
+        <div class="tree" id="tree"></div>
+      </div></div>
+      <div class="queue-bar"><div class="queue-label" id="queueLabel">续跑队列 · 当前指针</div><div class="queue-line" id="queueLine"></div></div>
+    </section>
+    <section class="panel">
+      <header class="workbench-head">
+        <div class="workbench-title"><span class="orca-mark">◒</span><div><strong>Orca Bot</strong><span id="workbenchNote">按计划派分 · 闭环验收</span></div></div>
+        <span class="stage-chip" id="stageChip">scope locked</span>
+      </header>
+      <div class="right-main"><div class="scene-card">
+        <div class="scene-banner"><div><div class="scene-number" id="sceneNumber">SCENE 01</div><div class="scene-heading" id="sceneHeading">读取计划，锁定边界</div></div><div class="scene-note" id="sceneNote"></div></div>
+        <div class="conversation" id="conversation"></div>
+      </div></div>
+      <footer class="footer"><span id="footerLeft">plans/ only · no scope drift</span><span id="footerRight" class="good">progress persists</span></footer>
+    </section>
+  </div>
+</section></main>
+<script>
+  const isEnglish = new URLSearchParams(location.search).get('lang') === 'en';
+  const frame = Math.max(0, Number(new URLSearchParams(location.search).get('f') || 0));
+  const sceneIndex = Math.min(4, Math.floor(frame / 12));
+  const local = frame % 12;
+  const copy = isEnglish ? {
+    appTitle: 'justplan · Orca Bot control room', planTitle: 'Phase 1 · delivery progress', updated: 'just updated', planSub: 'statuses come from acceptance · plan stays isolated', eyebrow: 'PROGRESS TREE', queue: 'resume queue · pointer', note: 'dispatch by plan · close the loop', footerScope: 'plans/ only · no scope drift', persist: 'progress persists', paused: 'paused for human action', live: 'live', scene: 'scene',
+    rows: [
+      { id: '1.1', tags: [['AI', 'ai'], ['machine check', 'machine']], kind: 'ai', name: 'Complete auth + unit tests', expect: 'expected · all unit tests green' },
+      { id: '1.2', tags: [['AI', 'ai'], ['review', 'review']], kind: 'review', name: 'Harden errors + observability', expect: 'expected · independent review clear' },
+      { id: '1.3', tags: [['human', 'human']], kind: 'human', name: 'Configure production secret + release', expect: 'expected · continue after human approval' }
+    ],
+    scenes: [
+      { heading: 'Read the plan, lock the boundary', note: 'The bot reads the small progress tree and keeps the next steps visible.', user: 'Advance phase 1 from `plans/PLAN.md`', bot: '<strong>Plan loaded.</strong> Scope is locked to phase 1.', actionTitle: 'Resume queue', actionKicker: 'BOUNDARY', actionBody: '<span class="mono">1.1 → 1.2 → 1.3</span><br>Only the next planned step can run.' },
+      { heading: 'Dispatch one execution Worker', note: 'Codex receives one brief and read-only access to plans/.', user: 'Run the next step', bot: '<strong>Dispatching one step.</strong> No parallel drift.', actionTitle: 'Step 1.1 · execution brief', actionKicker: 'CODEX', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> read <span class="mono">plans/</span> only<br>auth guard + unit tests · report evidence', result: '<span class="mono">pytest 14 passed</span> · evidence attached' },
+      { heading: 'Accept, then auto-dispatch 1.2', note: 'Independent checks write the mark. The queue advances immediately.', user: 'Check the 1.1 evidence', bot: '<strong>Acceptance passed.</strong> The bot writes the receipt before moving on.', actionTitle: 'Independent check', actionKicker: 'ACCEPTED', actionBody: '<span class="green-text">✓ pytest 14 passed</span><br><span class="mono">1.1</span> is now complete', result: '<span class="mono">next → 1.2</span> · dispatching codex' },
+      { heading: 'Close the third-party review loop', note: 'Codex submits evidence, then Claude reviews the same step read-only.', user: 'Submit 1.2 evidence', bot: '<strong>Evidence received.</strong> Requesting a separate read-only review.', actionTitle: 'Review handoff', actionKicker: 'INDEPENDENT', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> evidence attached<br><span class="worker claude"><i class="worker-dot"></i>claude</span> read-only review', result: '<span class="green-text">✓ review clear</span> · 1.2 accepted · next 1.3' },
+      { heading: 'Dock gracefully at a human step', note: 'The plan pauses cleanly and keeps the context ready for a later resume.', user: 'Continue the queue', bot: '<strong>Human approval required.</strong> The bot pauses at the boundary.', actionTitle: 'Step 1.3 · approval gate', actionKicker: 'HUMAN', actionBody: '<span class="yellow-text">⏸ configure production secret + release</span><br>Approve when ready · nothing is lost', result: '<span class="mono">git status</span> · <span class="green-text">working tree clean</span>' }
+    ]
+  } : {
+    appTitle: 'justplan · Orca Bot 总控工作台', planTitle: '阶段 1 · 交付进度', updated: '刚刚更新', planSub: '状态由验收写入 · 计划与业务提交隔离', eyebrow: '进度树', queue: '续跑队列 · 当前指针', note: '按计划派分 · 闭环验收', footerScope: '只读 plans/ · 不越界', persist: '进度持续保留', paused: '已停靠，等待人工操作', live: '实时', scene: '幕',
+    rows: [
+      { id: '1.1', tags: [['AI', 'ai'], ['机检验收', 'machine']], kind: 'ai', name: '补齐接口鉴权与单测', expect: '预期 · 单测全绿' },
+      { id: '1.2', tags: [['AI', 'ai'], ['评审验收', 'review']], kind: 'review', name: '梳理错误处理与日志', expect: '预期 · 独立评审无阻塞' },
+      { id: '1.3', tags: [['人工', 'human']], kind: 'human', name: '配置生产密钥并发布', expect: '预期 · 人工确认后继续' }
+    ],
+    scenes: [
+      { heading: '读取计划，锁定边界', note: '轻量进度树先把预期与续跑顺序讲清楚。', user: '按 `plans/PLAN.md` 推进阶段 1', bot: '<strong>计划已读取。</strong> 本次范围锁定在阶段 1。', actionTitle: '续跑队列', actionKicker: '边界已锁定', actionBody: '<span class="mono">1.1 → 1.2 → 1.3</span><br>只允许执行队列中的下一步。' },
+      { heading: '只派一个执行 Worker', note: 'Codex 只拿到单步简报与 plans/ 只读权限。', user: '执行队列下一步', bot: '<strong>只分派一个步骤。</strong> 不并行越界。', actionTitle: '步骤 1.1 · 执行简报', actionKicker: 'CODEX', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> 只读 <span class="mono">plans/</span><br>补鉴权与单测 · 回报证据', result: '<span class="mono">pytest 14 passed</span> · 证据已回报' },
+      { heading: '独立验收，自动续跑', note: '校验结果写入进度树，队列随后自动推进。', user: '验收 1.1 证据', bot: '<strong>独立校验通过。</strong> 先留痕，再推进下一项。', actionTitle: '独立校验', actionKicker: '验收通过', actionBody: '<span class="green-text">✓ pytest 14 passed</span><br><span class="mono">1.1</span> 已由验收写入完成', result: '<span class="mono">下一项 → 1.2</span> · 正在派给 codex' },
+      { heading: '第三方评审闭环', note: 'Codex 提交证据，再由 Claude 独立只读评审同一步。', user: '提交 1.2 证据', bot: '<strong>证据已收到。</strong> 发起独立只读评审。', actionTitle: '评审交接', actionKicker: '独立验收', actionBody: '<span class="worker codex"><i class="worker-dot"></i>codex</span> 证据已附<br><span class="worker claude"><i class="worker-dot"></i>claude</span> 只读评审中', result: '<span class="green-text">✓ 评审无阻塞</span> · 1.2 已通过 · 下一项 1.3' },
+      { heading: '遇到人工步骤，优雅停靠', note: '计划在边界处暂停，随时可以继续，进度不会丢失。', user: '继续续跑队列', bot: '<strong>需要人工确认。</strong> Orca Bot 在边界处自动暂停。', actionTitle: '步骤 1.3 · 审批闸门', actionKicker: '人工', actionBody: '<span class="yellow-text">⏸ 配置生产密钥并发布</span><br>准备好后批准 · 进度不会丢失', result: '<span class="mono">git status</span> · <span class="green-text">working tree clean</span>' }
+    ]
+  };
+  const scene = copy.scenes[sceneIndex];
+  const statuses = [
+    ['todo', 'todo', 'todo'],
+    [local >= 7 ? 'question' : 'working', 'todo', 'todo'],
+    [local >= 3 ? 'done' : 'question', local >= 6 ? 'working' : 'todo', 'todo'],
+    ['done', local >= 8 ? 'done' : (local >= 3 ? 'working' : 'question'), 'todo'],
+    ['done', 'done', 'working']
+  ][sceneIndex];
+  const currentId = sceneIndex === 0 ? '1.1' : sceneIndex === 1 ? '1.1' : sceneIndex === 2 ? (local >= 6 ? '1.2' : '1.1') : sceneIndex === 3 ? (local >= 8 ? '1.3' : '1.2') : '1.3';
+  const statusText = { todo: '[ ]', working: '[~]', question: '[?]', done: '[x]' };
+  const statusLabel = { todo: 'todo', working: 'working', question: 'needs acceptance', done: 'accepted' };
+  const tree = document.getElementById('tree');
+  copy.rows.forEach((row, i) => {
+    const status = statuses[i];
+    const human = row.kind === 'human';
+    const div = document.createElement('div');
+    div.className = `row ${currentId === row.id ? (human ? 'waiting' : 'current') : ''}`;
+    div.setAttribute('aria-label', `${row.id} ${statusLabel[status]}`);
+    const tags = row.tags.map(([label, kind]) => `<span class="tag ${kind}">${label}</span>`).join('');
+    div.innerHTML = `<div class="row-head"><span class="status ${status}">${statusText[status]}</span><span class="step-id">${row.id}</span>${tags}</div><div class="step-name">${row.name}</div><div class="step-expect">${row.expect}</div>`;
+    tree.appendChild(div);
+  });
+  const q = document.getElementById('queueLine');
+  const queueState = sceneIndex === 0 ? ['active','todo','todo'] : sceneIndex === 1 ? ['active','todo','todo'] : sceneIndex === 2 ? (local >= 6 ? ['done','active','todo'] : ['active','todo','todo']) : sceneIndex === 3 ? (local >= 8 ? ['done','done','active'] : ['done','active','todo']) : ['done','done','active'];
+  q.innerHTML = ['1.1','1.2','1.3'].map((n, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="queue-step ${queueState[i]}">${n}</span>`).join('');
+  document.getElementById('appTitle').textContent = copy.appTitle;
+  document.getElementById('sceneMeta').textContent = `${copy.live.toUpperCase()} · ${copy.scene} ${sceneIndex + 1} / 5`;
+  document.getElementById('planChip').textContent = copy.live;
+  document.getElementById('planTitle').textContent = copy.planTitle;
+  document.getElementById('planUpdated').textContent = copy.updated;
+  document.getElementById('planSubtitle').textContent = copy.planSub;
+  document.getElementById('planEyebrow').textContent = copy.eyebrow;
+  document.getElementById('queueLabel').textContent = copy.queue;
+  document.getElementById('workbenchNote').textContent = copy.note;
+  document.getElementById('footerLeft').textContent = copy.footerScope;
+  document.getElementById('footerRight').textContent = sceneIndex === 4 ? copy.paused : copy.persist;
+  document.getElementById('footerRight').className = sceneIndex === 4 ? 'pause' : 'good';
+  document.getElementById('sceneNumber').textContent = `${copy.scene.toUpperCase()} ${String(sceneIndex + 1).padStart(2, '0')}`;
+  document.getElementById('sceneHeading').textContent = scene.heading;
+  document.getElementById('sceneNote').textContent = scene.note;
+  const stage = sceneIndex === 0 ? (isEnglish ? 'scope locked' : '范围已锁定') : sceneIndex === 1 ? (local >= 7 ? (isEnglish ? 'evidence received' : '已收到证据') : (isEnglish ? 'dispatching' : '正在分派')) : sceneIndex === 2 ? (local >= 6 ? (isEnglish ? 'queue advancing' : '队列推进中') : (isEnglish ? 'checking' : '独立校验中')) : sceneIndex === 3 ? (local >= 8 ? (isEnglish ? 'review accepted' : '评审已通过') : (isEnglish ? 'third-party review' : '第三方评审')) : (isEnglish ? 'human gate' : '人工闸门');
+  document.getElementById('stageChip').textContent = stage;
+  const c = document.getElementById('conversation');
+  let html = `<div class="bubble user">${scene.user}</div>`;
+  if (sceneIndex === 0) {
+    html += `<div class="bubble bot">${scene.bot}</div>`;
+    if (local >= 3) html += `<div class="action blue"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
+    if (local >= 8) html += `<div class="bubble bot"><span class="ok">✓ ${isEnglish ? 'No scope drift.' : '不越界，准备执行 1.1。'}</span></div>`;
+  } else if (sceneIndex === 1) {
+    html += `<div class="bubble bot">${scene.bot}</div>`;
+    if (local >= 2) html += `<div class="action blue"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
+    if (local >= 7) html += `<div class="action yellow"><div class="action-head"><span class="action-title">${isEnglish ? 'Worker report' : 'Worker 回报'}</span><span class="action-kicker">${isEnglish ? 'PENDING ACCEPTANCE' : '待验收'}</span></div><div class="action-body">${scene.result}<br><span class="yellow-text">${isEnglish ? 'Mark stays [?] until Orca Bot accepts it.' : '未经过 Orca Bot 验收，保持 [?]。'}</span></div></div>`;
+  } else if (sceneIndex === 2) {
+    html += `<div class="bubble bot">${scene.bot}</div>`;
+    if (local >= 2) html += `<div class="action green"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
+    if (local >= 6) html += `<div class="action blue"><div class="action-head"><span class="action-title">${isEnglish ? 'Automatic continuation' : '自动续跑'}</span><span class="action-kicker">${isEnglish ? 'NEXT IN QUEUE' : '队列下一项'}</span></div><div class="action-body">${scene.result}<br><span class="worker codex"><i class="worker-dot"></i>codex</span>${isEnglish ? ' receives only 1.2' : ' 只接收 1.2 简报'}</div></div>`;
+  } else if (sceneIndex === 3) {
+    html += `<div class="bubble bot">${scene.bot}</div>`;
+    if (local >= 2) html += `<div class="action purple"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
+    if (local >= 8) html += `<div class="action green"><div class="action-head"><span class="action-title">${isEnglish ? 'Receipt written' : '验收留痕'}</span><span class="action-kicker">${isEnglish ? 'ACCEPTED' : '已通过'}</span></div><div class="action-body">${scene.result}</div></div>`;
+  } else {
+    html += `<div class="bubble bot">${scene.bot}</div>`;
+    if (local >= 2) html += `<div class="action yellow"><div class="action-head"><span class="action-title">${scene.actionTitle}</span><span class="action-kicker">${scene.actionKicker}</span></div><div class="action-body">${scene.actionBody}</div></div>`;
+    if (local >= 7) html += `<div class="action green"><div class="action-head"><span class="action-title">${isEnglish ? 'Workspace receipt' : '工作区留痕'}</span><span class="action-kicker">${isEnglish ? 'SAFE TO RESUME' : '可随时继续'}</span></div><div class="action-body">${scene.result}<br><span class="green-text">${isEnglish ? 'Resume later · context is preserved.' : '随时继续 · 上下文完整保留。'}</span></div>`;
+  }
+  html += `<div class="receipt"><span class="live">${isEnglish ? 'event log updated' : '事件日志已更新'}</span><span>${isEnglish ? 'Orca Bot · justplan' : 'Orca Bot · justplan'}</span></div>`;
+  c.innerHTML = html;
+</script>
+</body>
+</html>
