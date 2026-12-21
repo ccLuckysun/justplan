@@ -113,7 +113,7 @@ The image is a real `sub2api` Kubernetes multi-replica migration and rollout exa
 | Recursive splitting on demand | Any phase can be expanded to any depth, with details moved into `specs/` when needed | Often expanded once or limited to a few levels, depending on the tool |
 | Whether process files pollute Git | Plans go to local `.git/info/exclude` by default and stay out of commits | May write project files or require users to configure ignore rules themselves |
 | Lightweight and coordinator-friendly | A pure Markdown plan tree plus acceptance gates, with no executor attached. Orca Bot or another coordinator can read the tree, dispatch one step, and route independent review | Heavy frameworks bundle orchestration and a runtime, which may compete with an existing coordinator |
-| Planning and execution decoupled | Delivers a clear, reviewable plan manual. Pair execution freely with `/teamwork`, `/swarm`, native subagents, or an Orca bot | Tools like `superpowers` often hard-code `subagents` and fixed workflow routines; those routines can become dead weight as hosts evolve |
+| Planning and execution decoupled | Delivers a clear, reviewable plan manual. Pair execution freely with `/teamwork`, `/swarm`, native subagents, or an Orca Bot | Tools like `superpowers` often hard-code `subagents` and fixed workflow routines; those routines can become dead weight as hosts evolve |
 
 Many plan tools, including `superpowers`, bind execution to fixed `subagents` or orchestration routines. That can feel convenient at first, but hardcoded workflows become dead weight as coding agents evolve. When a host ships stronger native `/teamwork`, `/swarm`, native subagents, or a multi-agent coordinator, old routines can drag down the result. justplan keeps planning and execution completely decoupled. It produces a clear, reviewable plan manual, then lets you choose the executor: use `/justplan-run 1` for a simple task, or say `/justplan-run 1 using /swarm in parallel` when you want the host's latest native capability. The plan boundaries and acceptance criteria stay in force while the execution method remains current.
 
@@ -129,7 +129,7 @@ This is a high-level boundary comparison. Exact behavior depends on the host ver
   <img src="./assets/orca-bot-demo.en.gif" alt="Orca Bot coordinator demo, with the live progress tree on the left and Codex dispatch, evidence, and acceptance on the right" width="100%" />
 </p>
 
-<p align="center"><em>Six scenes: 1/6 Send <code>/justplan-run 1</code>, let dp read the plan and lock the queue → 2/6 Read <code>plans/PLAN.md</code> and dispatch Codex for 1.1 → 3/6 Codex returns <code>[?]</code> evidence, machine check sees <code>pytest 14 passed</code>, writes <code>[x]</code>, and dispatches 1.2 → 4/6 Codex stops at <code>[?]</code> while Claude independently reviews 1.2 → 5/6 Review passes as <code>[x]</code> and Codex gets 1.3 → 6/6 An 896px screenshot arrives and the run pauses for a human visual check.</em></p>
+<p align="center"><em>Six scenes: 1/6 Send <code>/justplan-run 1 in delegated mode</code>, let dp read the plan and lock the queue → 2/6 Read <code>plans/PLAN.md</code> and dispatch Codex for 1.1 → 3/6 Codex returns <code>[?]</code> evidence, machine check sees <code>pytest 14 passed</code>, writes <code>[x]</code>, and dispatches 1.2 → 4/6 Codex stops at <code>[?]</code> while Claude independently reviews 1.2 → 5/6 Review passes as <code>[x]</code> and Codex gets 1.3 → 6/6 An 896px screenshot arrives and the run pauses for a human visual check.</em></p>
 
 ### Who it is not for
 

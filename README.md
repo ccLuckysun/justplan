@@ -135,7 +135,7 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
   <img src="./assets/orca-bot-demo.gif" alt="Orca Bot 主控协作演示，左栏实时进度树，右栏派发 Codex、证据与验收流程" width="100%" />
 </p>
 
-<p align="center"><em>六幕演示：1/6 用户发送 <code>/justplan-run 1</code>，dp 读取计划并锁定队列 → 2/6 读取 <code>plans/PLAN.md</code> 并派 codex 执行 1.1 → 3/6 codex 交 <code>[?]</code> 证据，机检 <code>pytest 14 passed</code> 后标 <code>[x]</code> 并自动派 1.2 → 4/6 codex 停在 <code>[?]</code>，claude 独立评审 1.2 → 5/6 评审通过标 <code>[x]</code>，继续派 codex 执行 1.3 → 6/6 交 896px 截图，遇人工核验停靠。</em></p>
+<p align="center"><em>六幕演示：1/6 用户发送 <code>/justplan-run 1，按托管模式推进</code>，dp 读取计划并锁定队列 → 2/6 读取 <code>plans/PLAN.md</code> 并派 codex 执行 1.1 → 3/6 codex 交 <code>[?]</code> 证据，机检 <code>pytest 14 passed</code> 后标 <code>[x]</code> 并自动派 1.2 → 4/6 codex 停在 <code>[?]</code>，claude 独立评审 1.2 → 5/6 评审通过标 <code>[x]</code>，继续派 codex 执行 1.3 → 6/6 交 896px 截图，遇人工核验停靠。</em></p>
 
 ### 不适合谁
 

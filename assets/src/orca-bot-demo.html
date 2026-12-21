@@ -72,13 +72,13 @@
   .main-tab .avatar { width: 22px; height: 22px; font-size: 13px; }
   .main-tab .plus { margin-left: auto; color: var(--sub); font-size: 22px; font-weight: 400; line-height: 1; }
   .top-right {
-    min-width: 0; height: 52px; display: flex; align-items: center; gap: 10px;
-    padding: 0 11px; border-left: 1px solid var(--line); color: #626267;
+    min-width: 0; height: 52px; display: flex; align-items: center; gap: 6px;
+    padding: 0 8px; border-left: 1px solid var(--line); color: #626267;
   }
   .plan-tab {
-    min-width: 0; max-width: 168px; height: 31px; display: flex; align-items: center; gap: 6px;
-    padding: 0 9px; border-radius: 8px; color: #343438; background: #e4e4e6;
-    font-size: 12px; font-weight: 650;
+    flex: 0 0 142px; width: 142px; min-width: 142px; max-width: 142px; height: 31px;
+    display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 8px;
+    color: #343438; background: #e4e4e6; font-size: 12px; font-weight: 650;
   }
   .plan-tab .file { color: #68686d; font-size: 14px; }
   .plan-tab span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -136,11 +136,12 @@
   .bot-name { min-width: 0; font-size: 15px; font-weight: 700; }
   .bot-sub { color: var(--sub); font-size: 11px; margin-top: 2px; white-space: nowrap; }
   .chat-row {
-    height: 35px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 31px;
-    color: var(--text); font-size: 13px;
+    height: 35px; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 29px;
+    color: var(--text); font-size: 12px;
   }
-  .chat-row .house { color: #66666b; font-size: 16px; }
-  .chat-row .count { flex: none; margin-left: auto; color: var(--sub); font-size: 11px; white-space: nowrap; }
+  .chat-row .house { width: 16px; flex: none; color: #66666b; font-size: 16px; }
+  .chat-row b { flex: none; white-space: nowrap; font-size: 12px; }
+  .chat-row .count { min-width: 0; flex: 1; margin-left: auto; color: var(--sub); font-size: 10px; white-space: nowrap; text-align: right; }
   .person-row {
     height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 10px;
     color: var(--sub); border-top: 1px solid #e3e3e5; font-size: 12px;
@@ -190,7 +191,7 @@
   .chat {
     min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: #fff;
   }
-  .messages { min-height: 0; flex: 1; overflow: hidden; padding: 22px 24px 8px; }
+  .messages { min-height: 0; flex: 1; overflow: hidden; padding: 22px 24px 96px; }
   .message-stack { min-height: 100%; will-change: transform; }
   .user-bubble {
     max-width: 78%; margin-left: auto; padding: 11px 14px; border-radius: 15px;
@@ -322,7 +323,7 @@
 <main class="app">
   <header class="titlebar">
     <div class="title-left">
-      <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+      <div class="lights"><i style="background:#ff5f56"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
       <strong class="brand">Orca</strong><span class="mini-toggle"></span>
       <div class="nav-arrows"><span>←</span><span>→</span></div>
     </div>
@@ -397,7 +398,7 @@
       ['改版首屏交互并截图', '预期：人工核验视觉效果', [['[AI]', 'ai']]]
     ],
     messages: [
-      { kind: 'user', text: '/justplan-run 1' },
+      { kind: 'user', text: '/justplan-run 1，按托管模式推进' },
       { work: '工作了 3s', status: 'thinking', label: '正在读取', title: '读取计划并锁定队列', detail: 'plans/PLAN.md · 托管推进阶段 1 · 1.1 → 1.2 → 1.3', copy: '已读计划，先确认步骤顺序与验收边界。' },
       { work: '工作了 8s', status: 'running', label: '进行中', title: '进行中 · 1.1 补齐接口鉴权与单测', detail: 'codex · 独立 worktree · 只读计划 · 预期 14 项单测全绿', copy: '已锁定续跑队列，派 codex 执行 1.1。执行 Agent 只读计划，严禁自标 [x]。' },
       { work: '工作了 1m', status: 'done', label: '已验收', title: '1.1 机检验收通过 · 自动分派 1.2', detail: 'codex 提交 [?] · pytest 14 passed · 已写入 [x]', copy: 'codex 已提交 1.1 证据 ([?])，实跑 pytest 14 passed 机检验收通过，已标 [x]。按队列继续派 codex 执行 1.2。' },
@@ -421,7 +422,7 @@
       ['Redesign first-screen interaction + capture', 'Expected: human visual check', [['[AI]', 'ai']]]
     ],
     messages: [
-      { kind: 'user', text: '/justplan-run 1' },
+      { kind: 'user', text: '/justplan-run 1 in delegated mode' },
       { work: 'Working 3s', status: 'thinking', label: 'Reading', title: 'Read the plan and lock the queue', detail: 'plans/PLAN.md · delegated phase 1 · 1.1 -> 1.2 -> 1.3', copy: 'The plan is loaded. First I confirm the step order and acceptance gates.' },
       { work: 'Working 8s', status: 'running', label: 'Running', title: 'Running · 1.1 Complete API auth + unit tests', detail: 'Codex · isolated worktree · read-only plan · expected 14 unit tests all green', copy: 'The resume queue is locked. Codex gets 1.1 in an isolated worktree and cannot mark [x] by itself.' },
       { work: 'Working 1m', status: 'done', label: 'Accepted', title: '1.1 machine check passed · dispatch 1.2', detail: 'Codex submitted [?] · pytest 14 passed · wrote [x]', copy: 'Codex submitted the 1.1 evidence ([?]). pytest 14 passed, machine acceptance wrote [x], and Codex now gets 1.2.' },
@@ -492,7 +493,7 @@
     const visible = transcript.slice(0, sceneIndex + 2);
     stack.innerHTML = visible.map(renderMessage).join('');
     const viewport = document.getElementById('messages');
-    const innerHeight = viewport.clientHeight - 30;
+    const innerHeight = viewport.clientHeight - 118;
     const newTarget = Math.max(0, stack.scrollHeight - innerHeight);
     let oldHeight = 0;
     if (visible.length > 2) {
@@ -500,7 +501,7 @@
       oldHeight = latest ? latest.offsetTop : 0;
     }
     const oldTarget = Math.max(0, oldHeight - innerHeight);
-    const progress = sceneIndex === 0 ? 1 : Math.min(1, localFrame / 11);
+    const progress = sceneIndex === 0 ? 1 : Math.min(1, (localFrame + (sceneIndex === 2 ? 5 : 2)) / 11);
     const eased = progress * progress * (3 - 2 * progress);
     const offset = oldTarget + (newTarget - oldTarget) * eased;
     stack.style.transform = `translateY(${-Math.round(offset)}px)`;
