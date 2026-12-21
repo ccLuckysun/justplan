@@ -8,11 +8,10 @@
 </p>
 
 <p align="center">
-  先做一棵人能看懂的轻量计划树，再由你或 Orca Bot 等主控按步分派、逐项验收，不求一次做完。<br />
-  目标和交付预期先看清，细节按需展开，随时暂停、续跑，过程不污染 Git。
+  <strong>让计划看得懂，让 AI 更可控。</strong> 计划与执行解耦，天然适配 <strong>Orca Bot</strong> 等总控 AI。
 </p>
 
-<p align="center"><em>Plan first, execute in small steps, and accept evidence before AI moves on.</em></p>
+<p align="center"><em>Readable plans. Controllable AI. Decoupled planning built for humans and orchestrators like Orca Bot.</em></p>
 
 <p align="center">
   中文 · <a href="./README.en.md">English</a> · <a href="./LICENSE">MIT License</a>
@@ -75,13 +74,13 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 ### 2. 对 Agent 说一句
 
 ```text
-用 justplan-init 为这个项目制定计划
+/justplan-init，根据我之前的对话制定计划
 ```
 
 ### 3. 执行并验收
 
 ```text
-用 justplan-run 执行 1
+/justplan-run 1
 ```
 
 检查输出中的 `[?]` 证据，确认产物后回复：
@@ -89,6 +88,8 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 ```text
 验收通过 1
 ```
+
+<small>不支持 <code>/</code> 自动补全的宿主，直接写技能名（如 <code>justplan-init</code>）即可生效。</small>
 
 <p align="center">
   <img src="./assets/demo.gif" alt="30 秒终端演示：初始化计划、执行一步、查看证据并完成验收" width="100%" />
@@ -118,6 +119,9 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 | 能否按需递归拆分 | 任意阶段可递归展开，深度不限，细节按需进入 `specs/` | 常见是一次性展开或只支持有限层级，具体能力因工具而异 |
 | 过程文件是否污染 Git | 默认写入本地 `.git/info/exclude`，计划过程不进入提交 | 可能写入项目文件或依赖用户自行配置忽略规则 |
 | 轻量与主控协作 | 纯 Markdown 计划树加验收门禁，不绑定执行器。Orca Bot 等主控可读树、分派单步任务，再交独立评审或人工复核 | 重型框架常自带角色、编排器和运行时，容易与已有主控争抢控制权 |
+| 计划与执行是否解耦 | 只交付清晰、可验收的计划手册；执行可自由配合 `/teamwork`、`/swarm`、原生 subagents 或 Orca Bot | `superpowers` 等工具常把 `subagents` 和固定编排写进执行阶段；宿主升级后，旧套路可能变成额外负担 |
+
+很多 plan 工具（如 `superpowers`）在执行阶段默认绑定 `subagents` 等固定套路，短期看省事，宿主 AI Agent 迭代后却可能变得笨重。新版本原生带来 `/teamwork`、`/swarm`、subagents 或多 Agent 总控时，旧 Skill 里写死的流程会拖累效果。justplan 把计划与执行完全解耦，只负责写清一份可验收的计划手册：简单任务直接 `/justplan-run 1`，复杂任务则在对话里指定 `/justplan-run 1，配合 /swarm 并行推进`，让宿主按最新原生能力执行，同时遵守计划边界和验收要求。这样不绑架执行器，也不会随宿主升级过时。
 
 这是能力边界的高层对照，具体行为仍以宿主版本和配置为准。
 
@@ -131,7 +135,7 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
   <img src="./assets/orca-bot-demo.gif" alt="Orca Bot 主控协作演示，左栏实时进度树，右栏派发 Codex、证据与验收流程" width="100%" />
 </p>
 
-<p align="center"><em>五幕演示：1/5 读取计划，锁定队列 → 2/5 交 <code>[?]</code> 证据，等待验收 → 3/5 验收通过 <code>[x]</code>，自动分派 1.2 → 4/5 独立评审闭环 1.2 → 5/5 遇 <code>[人工]</code> 优雅停靠。</em></p>
+<p align="center"><em>六幕演示：1/6 用户发送 <code>/justplan-run 1</code>，dp 读取计划并锁定队列 → 2/6 读取 <code>plans/PLAN.md</code> 并派 codex 执行 1.1 → 3/6 codex 交 <code>[?]</code> 证据，机检 <code>pytest 14 passed</code> 后标 <code>[x]</code> 并自动派 1.2 → 4/6 codex 停在 <code>[?]</code>，claude 独立评审 1.2 → 5/6 评审通过标 <code>[x]</code>，继续派 codex 执行 1.3 → 6/6 交 896px 截图，遇人工核验停靠。</em></p>
 
 ### 不适合谁
 
@@ -174,11 +178,11 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 | 你说 | 发生什么 |
 |---|---|
-| `用 justplan-init 规划月报发布。`<br />先整理数据源，报告由我审核，最后由我确认发布渠道。 | 经用户确认后写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
-| `用 justplan-run 执行 1` | 根级 `[AI]` 叶直接跑完标 `[?]`，附上证据等你确认 |
+| `/justplan-init，规划月报发布。`<br />先整理数据源，报告由我审核，最后由我确认发布渠道。 | 经用户确认后写本地 `info/exclude` 忽略 `plans/`，再生成根 `plans/PLAN.md` 和 `plans/PROGRESS.md` |
+| `/justplan-run 1` | 根级 `[AI]` 叶直接跑完标 `[?]`，附上证据等你确认 |
 | `验收通过 1` | 你看过产物后它才标 `[x]` |
-| `用 justplan-phase 拆分 2，草稿交给我审阅` | 生成子计划 `plans/02-报告发布/PLAN.md`，只做拆分，不执行任务 |
-| `用 justplan-run 执行 2` | 执行 `2.1` 至 `[?]`，然后停在 `[人工] 2.2` 等你核对 |
+| `/justplan-phase 2，草稿交给我审阅` | 生成子计划 `plans/02-报告发布/PLAN.md`，只做拆分，不执行任务 |
+| `/justplan-run 2` | 执行 `2.1` 至 `[?]`，然后停在 `[人工] 2.2` 等你核对 |
 | `2.2 已操作完成，请核验` | 只触发核验，核验结束仍标 `[?]`，须另行验收 |
 | `验收通过 2.1 和 2.2，继续执行 2.3` | 两项均标 `[x]` 后，再运行 `2.3` |
 
@@ -186,22 +190,22 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 规划草案确认后，[AI] 叶可选且互斥地标 `[机检验收]` 或 `[评审验收]`，未标仍默认人工验收。严格模式只自动放行用户授权的 `[机检验收]`，`[评审验收]` 须附独立评审意见交人工拍板，托管运行须用户当轮明确指定且两类独立复核通过才可自动放行。续跑队列严格只推进清单内叶，单叶阻塞时继续执行不依赖它的独立叶，绝不启动队列外叶。
 
-遇到人工操作时 Agent 会停下来等你。仅验收不会自动推进队列：`2.3` 依赖 `2.1` 和 `2.2` 均已验收，需要验收两项后再显式要求 `justplan-run` 继续。一句孤立的“好”不会被同时解释为“操作完成”和“验收通过”。
+遇到人工操作时 Agent 会停下来等你。仅验收不会自动推进队列：`2.3` 依赖 `2.1` 和 `2.2` 均已验收，需要验收两项后再显式要求 `/justplan-run` 继续。一句孤立的“好”不会被同时解释为“操作完成”和“验收通过”。
 
 小项目通常只有 `plans/PLAN.md` 和 `plans/PROGRESS.md` 两个文件。复杂项目才按需长出子计划目录、`specs/`（已确认的细则）、`reviews/`（临时预览）和 `archive/`（归档）。
 
 <a id="entry-points"></a>
 ## 五个入口
 
-不必按顺序调用，按眼前要做的事选一个。简单任务通常只用到 `justplan-init` 和 `justplan-run`。
+不必按顺序调用，按眼前要做的事选一个。简单任务通常只用到 `/justplan-init` 和 `/justplan-run`。
 
 | 入口 | 什么时候用 | 你可以直接这么说 |
 |---|---|---|
-| [justplan-init](./skills/justplan-init/SKILL.md) | 首次立项、看全局进度、调整顶层步骤、批量验收、归档里程碑 | `用 justplan-init 为这个项目制定计划` |
-| [justplan-discuss](./skills/justplan-discuss/SKILL.md) | 中途给某一步补充范围、边界或验收口径 | `用 justplan-discuss 细化 2 的图表口径` |
-| [justplan-phase](./skills/justplan-phase/SKILL.md) | 把任意层级的步骤展开为子计划，或返工重拆子树 | `用 justplan-phase 拆分 2.1` |
-| [justplan-run](./skills/justplan-run/SKILL.md) | 执行或续跑某个叶、子树、区间；验收或打回 | `用 justplan-run 执行 2` · `验收通过 2.1` |
-| [justplan-check](./skills/justplan-check/SKILL.md) | 外部 AI 或手工改完代码后，只读取证并对齐状态 | `用 justplan-check 核对 2.1 的交付物` |
+| [justplan-init](./skills/justplan-init/SKILL.md) | 首次立项、看全局进度、调整顶层步骤、批量验收、归档里程碑 | `/justplan-init，根据我之前的对话制定计划` |
+| [justplan-discuss](./skills/justplan-discuss/SKILL.md) | 中途给某一步补充范围、边界或验收口径 | `/justplan-discuss 1.2，确认下边界和异常情况` |
+| [justplan-phase](./skills/justplan-phase/SKILL.md) | 把任意层级的步骤展开为子计划，或返工重拆子树 | `/justplan-phase 2，把数据导出和通知拆开` |
+| [justplan-run](./skills/justplan-run/SKILL.md) | 执行或续跑某个叶、子树、区间；验收或打回 | `/justplan-run 1` · `验收通过 1` |
+| [justplan-check](./skills/justplan-check/SKILL.md) | 外部 AI 或手工改完代码后，只读取证并对齐状态 | `/justplan-check 1，核对刚才改完的代码` |
 
 ## 高级安装与维护
 
@@ -343,14 +347,14 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
 
 <br />
 
-`justplan-run` 管计划状态与门禁；`/swarm`、`/teamwork` 或异步子 Agent 管执行算力，两者互不冲突。
+`/justplan-run` 管计划状态与门禁；`/swarm`、`/teamwork` 或异步子 Agent 管执行算力，两者互不冲突。
 
-- 通过 `justplan-run` 派发时，主 Agent 先把目标叶写为 `[~]`，再附完整简报。
+- 通过 `/justplan-run` 派发时，主 Agent 先把目标叶写为 `[~]`，再附完整简报。
   要求所有 worker **只读整个 `plans/`**。
 - 独立 worktree / clone 看不到被本地忽略的 `plans/` 时，主 Agent 会附带只读计划与需求快照。
-- 外部或手工开发完成后，用 `justplan-check` 只读取证，确认差异表后才写回 `[?]`。对齐后仍需单独验收。
+- 外部或手工开发完成后，用 `/justplan-check` 只读取证，确认差异表后才写回 `[?]`。对齐后仍需单独验收。
 
-如果经常绕过 `justplan-run` 直接调用裸 `/swarm`，可以把下面这段自选放进 `AGENTS.md`。`justplan-init` 本身不会改动宿主入口文件：
+如果经常绕过 `/justplan-run` 直接调用裸 `/swarm`，可以把下面这段自选放进 `AGENTS.md`。`/justplan-init` 本身不会改动宿主入口文件：
 
 ```markdown
 ## 直接调用外部执行器时
@@ -377,8 +381,8 @@ AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有�
   - ~~**2.4**~~ → `2.5`（原路径：`./04-旧方案/PLAN.md`）
   ```
 - **预览文件**：请求人工验收前直接展示交付物、代码摘录、差异或可查看图页；只有宿主无法直看且确需审阅时，才在 `plans/reviews/<ID>/` 生成中间预览，不影响进入 `[?]`。
-- **里程碑归档**：活动顶层非空且全 `[x]`、根无续跑队列时，可让 `justplan-init` 按原结构移入尚不存在的 `plans/archive/<里程碑>/`，含根计划、总览、活动与废弃子树、`specs/` 和 `reviews/`，移后核验内部链接。既有归档与业务产物留在原处，永久删除须二次确认。
-- **Git 隔离**：在 Git 工作树中，`justplan-init` 默认通过 `git rev-parse --path-format=absolute --git-path info/exclude` 定位真实本地排除文件并验证忽略生效，保留同仓其他项目条目；也可要求跳过。如需团队共享，请自行在项目 `.gitignore` 添加 `/plans/`，justplan 不会代为修改项目 `.gitignore`。
+- **里程碑归档**：活动顶层非空且全 `[x]`、根无续跑队列时，可让 `/justplan-init` 按原结构移入尚不存在的 `plans/archive/<里程碑>/`，含根计划、总览、活动与废弃子树、`specs/` 和 `reviews/`，移后核验内部链接。既有归档与业务产物留在原处，永久删除须二次确认。
+- **Git 隔离**：在 Git 工作树中，`/justplan-init` 默认通过 `git rev-parse --path-format=absolute --git-path info/exclude` 定位真实本地排除文件并验证忽略生效，保留同仓其他项目条目；也可要求跳过。如需团队共享，请自行在项目 `.gitignore` 添加 `/plans/`，justplan 不会代为修改项目 `.gitignore`。
 - **已追踪文件**：忽略规则不会自动取消追踪。若 `plans/` 已在索引中，先列清单并警告；只有明确确认且复查清单未变，才执行 `git rm -r --cached -- plans/`，再核查仍受追踪的路径。
 
 </details>

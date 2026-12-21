@@ -8,11 +8,8 @@
 </p>
 
 <p align="center">
-  Plan first so people can scan each step's delivery, then you or Orca Bot can dispatch and accept one step at a time.<br />
-  Keep it light, expand details as needed, and pause or resume. There is no need to finish everything at once or pollute Git.
+  <strong>Readable plans. Controllable AI.</strong> Decoupled planning and acceptance gates built for humans and orchestrators like <strong>Orca Bot</strong>.
 </p>
-
-<p align="center"><em>Plan first, execute in small steps, and accept evidence before AI moves on.</em></p>
 
 <p align="center">
   <a href="./README.md">中文</a> · English · <a href="./LICENSE">MIT License</a>
@@ -71,13 +68,13 @@ Ask your AI to download https://github.com/ccLuckysun/justplan.git, choose a tar
 ### 2. Tell your Agent one sentence
 
 ```text
-Use justplan-init to plan this project
+/justplan-init, create a plan from our conversation so far
 ```
 
 ### 3. Execute and accept
 
 ```text
-Use justplan-run to execute 1
+/justplan-run 1
 ```
 
 Inspect the evidence beside `[?]`, look at the deliverable, then reply:
@@ -85,6 +82,8 @@ Inspect the evidence beside `[?]`, look at the deliverable, then reply:
 ```text
 Accept 1
 ```
+
+<small>If your host does not autocomplete <code>/</code>, write the skill name directly, such as <code>justplan-init</code>.</small>
 
 <p align="center">
   <img src="./assets/demo.gif" alt="30-second terminal demo: initialize a plan, execute one step, inspect evidence, and accept it" width="100%" />
@@ -114,6 +113,9 @@ The image is a real `sub2api` Kubernetes multi-replica migration and rollout exa
 | Recursive splitting on demand | Any phase can be expanded to any depth, with details moved into `specs/` when needed | Often expanded once or limited to a few levels, depending on the tool |
 | Whether process files pollute Git | Plans go to local `.git/info/exclude` by default and stay out of commits | May write project files or require users to configure ignore rules themselves |
 | Lightweight and coordinator-friendly | A pure Markdown plan tree plus acceptance gates, with no executor attached. Orca Bot or another coordinator can read the tree, dispatch one step, and route independent review | Heavy frameworks bundle orchestration and a runtime, which may compete with an existing coordinator |
+| Planning and execution decoupled | Delivers a clear, reviewable plan manual. Pair execution freely with `/teamwork`, `/swarm`, native subagents, or an Orca bot | Tools like `superpowers` often hard-code `subagents` and fixed workflow routines; those routines can become dead weight as hosts evolve |
+
+Many plan tools, including `superpowers`, bind execution to fixed `subagents` or orchestration routines. That can feel convenient at first, but hardcoded workflows become dead weight as coding agents evolve. When a host ships stronger native `/teamwork`, `/swarm`, native subagents, or a multi-agent coordinator, old routines can drag down the result. justplan keeps planning and execution completely decoupled. It produces a clear, reviewable plan manual, then lets you choose the executor: use `/justplan-run 1` for a simple task, or say `/justplan-run 1 using /swarm in parallel` when you want the host's latest native capability. The plan boundaries and acceptance criteria stay in force while the execution method remains current.
 
 This is a high-level boundary comparison. Exact behavior depends on the host version and configuration.
 
@@ -127,7 +129,7 @@ This is a high-level boundary comparison. Exact behavior depends on the host ver
   <img src="./assets/orca-bot-demo.en.gif" alt="Orca Bot coordinator demo, with the live progress tree on the left and Codex dispatch, evidence, and acceptance on the right" width="100%" />
 </p>
 
-<p align="center"><em>Five scenes: 1/5 Read the plan, lock the queue → 2/5 Return <code>[?]</code> evidence and wait for acceptance → 3/5 Accept <code>[x]</code> and auto-dispatch 1.2 → 4/5 Close the independent review loop for 1.2 → 5/5 Dock gracefully at <code>[Human]</code>.</em></p>
+<p align="center"><em>Six scenes: 1/6 Send <code>/justplan-run 1</code>, let dp read the plan and lock the queue → 2/6 Read <code>plans/PLAN.md</code> and dispatch Codex for 1.1 → 3/6 Codex returns <code>[?]</code> evidence, machine check sees <code>pytest 14 passed</code>, writes <code>[x]</code>, and dispatches 1.2 → 4/6 Codex stops at <code>[?]</code> while Claude independently reviews 1.2 → 5/6 Review passes as <code>[x]</code> and Codex gets 1.3 → 6/6 An 896px screenshot arrives and the run pauses for a human visual check.</em></p>
 
 ### Who it is not for
 
@@ -170,11 +172,11 @@ Using “monthly report release” as the example, a handful of sentences run th
 
 | You say | What happens |
 |---|---|
-| `Use justplan-init to plan the monthly report.`<br />Organize the data sources first, let me review the report, and confirm the release channel last. | After user confirmation, writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
-| `Use justplan-run to execute 1` | The root `[AI]` leaf runs to `[?]` with evidence and waits for you |
+| `/justplan-init, plan the monthly report.`<br />Organize the data sources first, let me review the report, and confirm the release channel last. | After user confirmation, writes the local `info/exclude` to ignore `plans/`, then generates `plans/PLAN.md` and `plans/PROGRESS.md` |
+| `/justplan-run 1` | The root `[AI]` leaf runs to `[?]` with evidence and waits for you |
 | `Accept 1` | It marks `[x]` only after you have looked at the deliverable |
-| `Use justplan-phase to split 2, hand me the draft for review` | Writes `plans/02-report-release/PLAN.md` and only splits the step |
-| `Use justplan-run to execute 2` | Executes `2.1` to `[?]`, then pauses at `[Human] 2.2` for your review |
+| `/justplan-phase 2, split data export and notifications` | Writes `plans/02-report-release/PLAN.md` and only splits the step |
+| `/justplan-run 2` | Executes `2.1` to `[?]`, then pauses at `[Human] 2.2` for your review |
 | `2.2 done, please verify` | Triggers verification only; the item remains `[?]` until a separate acceptance step. |
 | `Accept 2.1 and 2.2, then continue with 2.3` | Marks both `[x]`, then runs `2.3` |
 
@@ -182,22 +184,22 @@ Using “monthly report release” as the example, a handful of sentences run th
 
 After the planning draft is confirmed, an `[AI]` leaf may carry one mutually exclusive `[auto-check]` or `[review-accept]` tag. An untagged leaf still defaults to human acceptance. Strict mode auto-releases only user-authorized `[auto-check]` leaves. A `[review-accept]` leaf includes an independent review opinion for a human decision. Managed mode must be explicitly selected for the run, and both independent reviews must pass before automatic release. The resume queue advances only listed leaves. When one leaf blocks, it can continue with independent queued leaves and never starts a leaf outside the queue.
 
-The Agent stops and waits at a manual operation. Acceptance alone never advances the queue: `2.3` depends on both `2.1` and `2.2`, so accept them and explicitly ask `justplan-run` to continue. A bare “ok” is never interpreted as both “operation done” and “accepted.”
+The Agent stops and waits at a manual operation. Acceptance alone never advances the queue: `2.3` depends on both `2.1` and `2.2`, so accept them and explicitly ask `/justplan-run` to continue. A bare “ok” is never interpreted as both “operation done” and “accepted.”
 
 A small project usually has just `plans/PLAN.md` and `plans/PROGRESS.md`. Complex projects grow sub-plan directories, `specs/` for confirmed details, `reviews/` for temporary previews, and `archive/` for archives only when needed.
 
 <a id="entry-points"></a>
 ## Five entry points
 
-There is no required order. Pick the entry point that matches the job. Simple tasks usually need only `justplan-init` and `justplan-run`.
+There is no required order. Pick the entry point that matches the job. Simple tasks usually need only `/justplan-init` and `/justplan-run`.
 
 | Entry point | When to use it | You can just say |
 |---|---|---|
-| [justplan-init](./skills-en/justplan-init/SKILL.md) | Kick off a project, see overall progress, adjust top-level steps, batch-accept, or archive a milestone | `Use justplan-init to plan this project` |
-| [justplan-discuss](./skills-en/justplan-discuss/SKILL.md) | Fill in scope, boundaries, or acceptance criteria for a step | `Use justplan-discuss to refine the chart criteria for 2` |
-| [justplan-phase](./skills-en/justplan-phase/SKILL.md) | Expand any level into a sub-plan, or rework a subtree | `Use justplan-phase to split 2.1` |
-| [justplan-run](./skills-en/justplan-run/SKILL.md) | Execute or resume a leaf, subtree, or range; accept or reject | `Use justplan-run to execute 2` · `Accept 2.1` |
-| [justplan-check](./skills-en/justplan-check/SKILL.md) | Gather evidence read-only after external or manual changes and align status | `Use justplan-check to verify 2.1 deliverables` |
+| [justplan-init](./skills-en/justplan-init/SKILL.md) | Kick off a project, see overall progress, adjust top-level steps, batch-accept, or archive a milestone | `/justplan-init, create a plan from our conversation so far` |
+| [justplan-discuss](./skills-en/justplan-discuss/SKILL.md) | Fill in scope, boundaries, or acceptance criteria for a step | `/justplan-discuss 1.2, clarify edge cases and acceptance criteria` |
+| [justplan-phase](./skills-en/justplan-phase/SKILL.md) | Expand any level into a sub-plan, or rework a subtree | `/justplan-phase 2, split data export and notifications` |
+| [justplan-run](./skills-en/justplan-run/SKILL.md) | Execute or resume a leaf, subtree, or range; accept or reject | `/justplan-run 1` · `Accept 1` |
+| [justplan-check](./skills-en/justplan-check/SKILL.md) | Gather evidence read-only after external or manual changes and align status | `/justplan-check 1, verify the changes just made` |
 
 ## Advanced installation and maintenance
 
@@ -343,14 +345,14 @@ Only `## Confirmed Requirements` binds execution and acceptance; child levels in
 
 <br />
 
-`justplan-run` owns plan status and gates. `/swarm`, `/teamwork`, or async sub-agents own execution capacity; the two do not conflict.
+`/justplan-run` owns plan status and gates. `/swarm`, `/teamwork`, or async sub-agents own execution capacity; the two do not conflict.
 
-- When dispatching through `justplan-run`, the main Agent marks the target leaf `[~]` and attaches a complete brief.
+- When dispatching through `/justplan-run`, the main Agent marks the target leaf `[~]` and attaches a complete brief.
   Every worker must treat all of `plans/` as read-only.
 - When an independent worktree or clone cannot see locally ignored `plans/`, the main Agent attaches a read-only plan and spec snapshot.
-- After external or manual development, use `justplan-check` to gather evidence read-only and write `[?]` only after the difference table is confirmed. Alignment leaves a separate acceptance step.
+- After external or manual development, use `/justplan-check` to gather evidence read-only and write `[?]` only after the difference table is confirmed. Alignment leaves a separate acceptance step.
 
-If you often bypass `justplan-run` and call bare `/swarm`, you can optionally put the following into `AGENTS.md`. `justplan-init` itself never touches host entry files:
+If you often bypass `/justplan-run` and call bare `/swarm`, you can optionally put the following into `AGENTS.md`. `/justplan-init` itself never touches host entry files:
 
 ```markdown
 ## When calling an external executor directly
@@ -382,8 +384,8 @@ If you often bypass `justplan-run` and call bare `/swarm`, you can optionally pu
   - ~~**2.4**~~ → `2.5` (was: `./04-old-plan/PLAN.md`)
   ```
 - **Preview files**: show the deliverable, code excerpt, diff, or viewable page directly before asking for acceptance. Create `plans/reviews/<ID>/` only when the host cannot show what needs review, and it does not affect entering `[?]`.
-- **Milestone archiving**: when the active top level is non-empty, all items are `[x]`, and the root has no resume queue, have `justplan-init` move the complete structure into a new `plans/archive/<milestone>/` and verify internal links. Existing archives and business artifacts stay in place. Permanent deletion requires a second confirmation.
-- **Git isolation**: in a Git work tree, `justplan-init` locates the real `.git/info/exclude` with `git rev-parse --path-format=absolute --git-path info/exclude`, verifies the ignore, and preserves entries for other projects. You can also ask it to skip this. If the team needs a shared rule, add `/plans/` to the project's `.gitignore` yourself, and justplan will not modify the project's `.gitignore`.
+- **Milestone archiving**: when the active top level is non-empty, all items are `[x]`, and the root has no resume queue, have `/justplan-init` move the complete structure into a new `plans/archive/<milestone>/` and verify internal links. Existing archives and business artifacts stay in place. Permanent deletion requires a second confirmation.
+- **Git isolation**: in a Git work tree, `/justplan-init` locates the real `.git/info/exclude` with `git rev-parse --path-format=absolute --git-path info/exclude`, verifies the ignore, and preserves entries for other projects. You can also ask it to skip this. If the team needs a shared rule, add `/plans/` to the project's `.gitignore` yourself, and justplan will not modify the project's `.gitignore`.
 - **Tracked files**: an ignore rule does not untrack files. If `plans/` is tracked, list it and warn first. Run `git rm -r --cached -- plans/` only after explicit confirmation and an unchanged recheck, then report what remains tracked.
 
 </details>
