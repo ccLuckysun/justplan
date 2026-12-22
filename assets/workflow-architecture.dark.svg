@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 936" width="752" height="936" role="img" aria-label="justplan 工作流、Git 本地隔离与计划树机制图">
+  <style>
+    .t-sec { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; fill: #8B949E; }
+    .t-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 13px; font-weight: 700; fill: #E6EDF3; }
+    .t-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.2px; font-weight: 700; fill: #58A6FF; }
+    .t-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 11.2px; fill: #E6EDF3; }
+    .t-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 10.3px; fill: #8B949E; }
+    .t-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.3px; fill: #E6EDF3; }
+    .t-badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 9.8px; font-weight: 600; }
+    .t-state { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.8px; font-weight: 700; }
+    .box-card { fill: #161B22; stroke: #30363D; stroke-width: 1.2; }
+    .box-subtle { fill: #1C2128; stroke: #30363D; stroke-width: 1; }
+    .box-primary { fill: #12263F; stroke: #58A6FF; stroke-width: 1.4; }
+    .box-warn { fill: #2B210B; stroke: #D29922; stroke-width: 1.5; }
+    .box-ok { fill: #11291A; stroke: #2EA043; stroke-width: 1.3; }
+    .box-err { fill: #331618; stroke: #DA3633; stroke-width: 1.3; }
+    .box-dash { fill: #1C2128; stroke: #30363D; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .line-main { fill: none; stroke: #8B949E; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .line-primary { fill: none; stroke: #58A6FF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .line-ok { fill: none; stroke: #2EA043; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .line-err { fill: none; stroke: #DA3633; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .line-warn { fill: none; stroke: #D29922; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .line-dash { fill: none; stroke: #8B949E; stroke-width: 1.2; stroke-dasharray: 4 3; stroke-linecap: round; }
+  </style>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8B949E" />
+    </marker>
+    <marker id="arr-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58A6FF" />
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2EA043" />
+    </marker>
+    <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DA3633" />
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D29922" />
+    </marker>
+  </defs>
+
+  <!-- 实心主题画布底板，避免在 GitHub PR/文件预览透明棋盘格下文字泛白 -->
+  <rect x="0" y="0" width="752" height="936" rx="14" fill="#0D1117" />
+  <g transform="translate(12, 12)">
+
+  <!-- 阶段 0：立项与 Git 本地隔离 -->
+  <text x="8" y="16" class="t-sec">阶段 0 · 立项与本地隔离（先定粗框架，再落盘）</text>
+
+  <rect x="8" y="42" width="122" height="66" rx="10" class="box-dash" />
+  <text x="69" y="67" text-anchor="middle" class="t-title">多步复杂任务</text>
+  <text x="69" y="85" text-anchor="middle" class="t-sub">需分步推进、</text>
+  <text x="69" y="99" text-anchor="middle" class="t-sub">跨窗口或把关</text>
+
+  <path d="M 130 75 L 154 75" class="line-primary" marker-end="url(#arr-primary)" />
+
+  <rect x="158" y="30" width="176" height="90" rx="10" class="box-primary" />
+  <rect x="170" y="40" width="98" height="18" rx="9" fill="#161B22" stroke="#58A6FF" stroke-width="0.8" />
+  <text x="219" y="52.5" text-anchor="middle" class="t-badge" fill="#58A6FF">何时用：新任务立项</text>
+  <text x="170" y="77" class="t-cmd">/justplan-init</text>
+  <text x="170" y="95" class="t-body">澄清目标、约束与人工节点</text>
+  <text x="170" y="110" class="t-sub">只拟骨架草案，等用户确认</text>
+
+  <path d="M 334 62 C 356 62, 358 49, 376 49" class="line-warn" marker-end="url(#arr-warn)" />
+  <path d="M 334 90 C 356 90, 358 118, 376 118" class="line-primary" marker-end="url(#arr-primary)" />
+
+  <rect x="380" y="16" width="332" height="68" rx="10" class="box-card" />
+  <text x="394" y="34" class="t-title">① 本地单向滤网：<tspan class="t-cmd" style="fill: #E3B341;">.git/info/exclude</tspan></text>
+  <rect x="394" y="44" width="88" height="28" rx="6" class="box-ok" />
+  <text x="438" y="61" text-anchor="middle" class="t-mono" style="fill: #3FB950; font-weight: 700;">src/ 业务代码</text>
+  <text x="489" y="61" class="t-sub">→ 正常提交</text>
+  <rect x="550" y="44" width="66" height="28" rx="6" class="box-warn" />
+  <text x="583" y="61" text-anchor="middle" class="t-mono" style="fill: #E3B341; font-weight: 700;">plans/</text>
+  <text x="623" y="56" class="t-sub">仅本机忽略</text>
+  <text x="623" y="69" class="t-sub">不改 .gitignore</text>
+
+  <rect x="380" y="94" width="332" height="54" rx="10" class="box-subtle" />
+  <text x="394" y="114" class="t-title">② 生成本地计划骨架</text>
+  <text x="394" y="134" class="t-sub">
+    <tspan class="t-mono">plans/PLAN.md</tspan><tspan>（状态源） + </tspan><tspan class="t-mono">PROGRESS.md</tspan><tspan>（导航看板）</tspan>
+  </text>
+
+  <path d="M 465 148 C 465 168, 165 162, 165 186" class="line-primary" marker-end="url(#arr-primary)" />
+
+  <!-- 中段左区：计划树 -->
+  <rect x="8" y="190" width="312" height="590" rx="12" class="box-card" />
+  <text x="24" y="213" class="t-sec" style="fill: #58A6FF;">核心数据结构 · 什么是「计划树」？</text>
+  <text x="24" y="229" class="t-sub">根 PLAN.md 按指针递归展开子目录，叶状态自底向上自动汇总</text>
+
+  <rect x="24" y="242" width="280" height="30" rx="7" class="box-primary" />
+  <text x="36" y="261" class="t-cmd">plans/PLAN.md</text>
+  <text x="292" y="261" text-anchor="end" class="t-sub">根计划 · 唯一事实源</text>
+
+  <path d="M 40 272 L 40 584" class="line-main" />
+  <path d="M 40 305 L 54 305" class="line-main" />
+  <path d="M 40 364 L 54 364" class="line-main" />
+  <path d="M 40 584 L 54 584" class="line-main" />
+
+  <rect x="54" y="284" width="250" height="42" rx="8" class="box-ok" />
+  <text x="66" y="302" class="t-state" fill="#3FB950">[x]</text>
+  <text x="90" y="302" class="t-body" style="font-weight: 700;">1 [AI] 整理数据源</text>
+  <text x="294" y="302" text-anchor="end" class="t-badge" fill="#3FB950">叶节点</text>
+  <text x="66" y="318" class="t-sub">直接执行并附上验证证据，已验收通过</text>
+
+  <rect x="54" y="338" width="250" height="214" rx="9" class="box-subtle" style="stroke: #58A6FF; stroke-width: 1.2;" />
+  <text x="66" y="358" class="t-state" fill="#58A6FF">[~]</text>
+  <text x="90" y="358" class="t-body" style="font-weight: 700;">2 报告发布</text>
+  <rect x="190" y="344" width="104" height="18" rx="9" fill="#161B22" stroke="#58A6FF" stroke-width="0.8" />
+  <text x="242" y="356.5" text-anchor="middle" class="t-badge" fill="#58A6FF">容器 → 子计划</text>
+  <text x="66" y="374" class="t-mono" style="font-size: 9.8px; fill: #8B949E;">→ ./02-报告发布/PLAN.md</text>
+
+  <path d="M 70 380 L 70 506" class="line-primary" />
+  <path d="M 70 404 L 82 404" class="line-primary" />
+  <path d="M 70 455 L 82 455" class="line-primary" />
+  <path d="M 70 506 L 82 506" class="line-primary" />
+
+  <rect x="82" y="384" width="212" height="40" rx="7" class="box-warn" />
+  <text x="92" y="401" class="t-state" fill="#E3B341">[?]</text>
+  <text x="115" y="401" class="t-body" style="font-weight: 600;">2.1 [AI] 生成草稿</text>
+  <text x="92" y="416" class="t-sub">已交实测证据 · 等待验收门禁</text>
+
+  <rect x="82" y="434" width="212" height="40" rx="7" class="box-primary" />
+  <text x="92" y="451" class="t-state" fill="#58A6FF">[~]</text>
+  <text x="115" y="451" class="t-body" style="font-weight: 600;">2.2 [人工] 人工审阅</text>
+  <text x="92" y="466" class="t-sub">遇人工操作自然停靠，不越权代劳</text>
+
+  <rect x="82" y="484" width="212" height="40" rx="7" class="box-card" />
+  <text x="92" y="501" class="t-state" fill="#8B949E">[ ]</text>
+  <text x="115" y="501" class="t-body" style="font-weight: 600;">2.3 [AI] 导出 PDF</text>
+  <text x="92" y="516" class="t-sub">依赖：2.1、2.2 均达 [x] 才解锁</text>
+
+  <text x="66" y="542" class="t-sub" style="font-size: 9.5px;">↑ 汇总：有[!]→[!] · 全[x]→[x] · 全[ ]→[ ] · 余[~]</text>
+
+  <rect x="54" y="563" width="250" height="42" rx="8" class="box-dash" />
+  <text x="66" y="581" class="t-state" fill="#8B949E">[ ]</text>
+  <text x="90" y="581" class="t-body" style="font-weight: 600;">3 上线发布</text>
+  <text x="294" y="581" text-anchor="end" class="t-badge" fill="#8B949E">待展开阶段</text>
+  <text x="66" y="597" class="t-sub">暂不细化，执行前先用 phase 拆开</text>
+
+  <rect x="24" y="619" width="280" height="58" rx="8" class="box-subtle" />
+  <text x="36" y="638" class="t-mono" style="font-weight: 700; fill: #58A6FF;">plans/specs/&lt;ID&gt;.md</text>
+  <text x="294" y="638" text-anchor="end" class="t-badge" fill="#8B949E">按需挂载</text>
+  <text x="36" y="655" class="t-sub">存放澄清后的「已确认要求」，子层自动继承祖先约束</text>
+  <text x="36" y="669" class="t-sub">（避免把几百行细节全堆进主 PLAN.md）</text>
+
+  <rect x="24" y="688" width="280" height="76" rx="8" class="box-subtle" style="stroke: #D29922; stroke-width: 1;" />
+  <text x="36" y="707" class="t-body" style="font-weight: 700;">根计划末尾 · 续跑队列（跨窗口接力棒）</text>
+  <rect x="34" y="715" width="260" height="22" rx="5" fill="#21262D" />
+  <text x="42" y="730" class="t-mono" style="font-size: 10px;">&gt; 续跑队列：2.1, 2.2, 2.3 ｜ 当前：2.2</text>
+  <text x="36" y="754" class="t-sub">换窗口/切额度直接续跑；绝不越界启动队列外任务</text>
+
+  <!-- 中段右区：推进与把关闭环 -->
+  <text x="344" y="206" class="t-sec" style="fill: #E6EDF3;">工作流按需调用 · 何时用谁 &amp; 产生什么作用</text>
+
+  <rect x="344" y="218" width="178" height="96" rx="10" class="box-card" />
+  <text x="356" y="236" class="t-badge" fill="#8B949E">何时用：范围或边界不清</text>
+  <text x="356" y="256" class="t-cmd">/justplan-discuss</text>
+  <text x="356" y="275" class="t-body">• 只问影响下一步的问题</text>
+  <text x="356" y="291" class="t-body">• 结论写入 specs/&lt;ID&gt;.md</text>
+  <text x="356" y="306" class="t-sub">必要时也可当场展开子计划</text>
+
+  <rect x="534" y="218" width="178" height="96" rx="10" class="box-card" />
+  <text x="546" y="236" class="t-badge" fill="#8B949E">何时用：阶段太粗 / 需重拆</text>
+  <text x="546" y="256" class="t-cmd">/justplan-phase</text>
+  <text x="546" y="275" class="t-body">• 递归展开子 PLAN.md</text>
+  <text x="546" y="291" class="t-body">• 核对依赖与验收覆盖</text>
+  <text x="546" y="306" class="t-sub">重拆时保留旧文件并记「已废弃」</text>
+
+  <path d="M 344 266 L 324 266" class="line-dash" marker-end="url(#arr-muted)" />
+  <path d="M 623 314 C 623 326, 338 323, 324 342" class="line-dash" marker-end="url(#arr-muted)" />
+
+  <rect x="344" y="340" width="368" height="316" rx="12" fill="#12161C" stroke="#30363D" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="358" y="359" class="t-sec">核心推进闭环（计划与执行解耦）</text>
+
+  <rect x="364" y="370" width="334" height="72" rx="10" class="box-primary" />
+  <text x="376" y="388" class="t-badge" fill="#58A6FF">何时用：执行叶 / 子树 / 区间（如 2.1-2.3）或跨窗口续跑</text>
+  <text x="376" y="408" class="t-cmd">/justplan-run <tspan class="t-body" style="font-weight: 600;"> 先落盘 [~] 锁状态与续跑队列</tspan></text>
+  <text x="376" y="428" class="t-sub">自由搭配直跑 / /swarm / 子 Agent（外部执行器对 plans/ 只读）</text>
+
+  <path d="M 531 442 L 531 464" class="line-warn" marker-end="url(#arr-warn)" />
+  <text x="541" y="457" class="t-sub">提交产物与实测证据</text>
+
+  <rect x="388" y="468" width="286" height="52" rx="10" class="box-warn" />
+  <text x="531" y="489" text-anchor="middle" class="t-title" style="fill: #E3B341;">[?] 验收门禁 · 防 AI 自审分水岭</text>
+  <text x="531" y="507" text-anchor="middle" class="t-sub">严格模式（仅机检可自动） · 托管模式（需当轮显式指定）</text>
+
+  <path d="M 450 520 C 426 534, 410 536, 410 548" class="line-err" marker-end="url(#arr-err)" />
+  <path d="M 531 520 L 531 548" class="line-main" marker-end="url(#arr-muted)" />
+  <path d="M 612 520 C 636 534, 648 536, 648 548" class="line-ok" marker-end="url(#arr-ok)" />
+
+  <rect x="358" y="552" width="106" height="90" rx="9" class="box-err" />
+  <text x="411" y="572" text-anchor="middle" class="t-state" fill="#F85149">[!] 打回 / 受阻</text>
+  <text x="411" y="592" text-anchor="middle" class="t-body">只定向返工单叶</text>
+  <text x="411" y="608" text-anchor="middle" class="t-sub">不推倒重来</text>
+  <text x="411" y="623" text-anchor="middle" class="t-sub">保留其他 [x]</text>
+
+  <path d="M 358 597 C 334 597, 334 406, 360 406" class="line-err" marker-end="url(#arr-err)" />
+  <rect x="329" y="488" width="26" height="32" rx="4" fill="#161B22" />
+  <text x="342" y="502" text-anchor="middle" class="t-badge" fill="#F85149">定向</text>
+  <text x="342" y="514" text-anchor="middle" class="t-badge" fill="#F85149">返工</text>
+
+  <rect x="474" y="552" width="114" height="90" rx="9" class="box-card" style="stroke-dasharray: 4 2;" />
+  <text x="531" y="572" text-anchor="middle" class="t-state" fill="#58A6FF">[~] 自然停靠</text>
+  <text x="531" y="592" text-anchor="middle" class="t-body">遇[人工]/换窗口</text>
+  <text x="531" y="608" text-anchor="middle" class="t-sub">队列指针留位</text>
+  <text x="531" y="623" text-anchor="middle" class="t-sub">独立叶可继续</text>
+
+  <rect x="598" y="552" width="100" height="90" rx="9" class="box-ok" />
+  <text x="648" y="572" text-anchor="middle" class="t-state" fill="#3FB950">[x] 验收通过</text>
+  <text x="648" y="592" text-anchor="middle" class="t-body">人工拍板 或</text>
+  <text x="648" y="608" text-anchor="middle" class="t-body">独立复核放行</text>
+  <text x="648" y="625" text-anchor="middle" class="t-sub">回写并汇总树</text>
+
+  <rect x="344" y="674" width="368" height="106" rx="10" class="box-card" />
+  <text x="358" y="694" class="t-badge" fill="#8B949E">何时用：手工改了代码 / 外部 AI 干完活，计划落后于现实</text>
+  <text x="358" y="715" class="t-cmd">/justplan-check</text>
+  <rect x="614" y="700" width="84" height="19" rx="9.5" class="box-subtle" />
+  <text x="656" y="713" text-anchor="middle" class="t-badge" fill="#E6EDF3">纯只读取证</text>
+  <text x="358" y="736" class="t-body">• 只读代码与 git diff，对照验收要求列出差异表与缺口</text>
+  <text x="358" y="753" class="t-body">• 经你确认后才对齐为 [?]（绝不越权直接标 [x]）</text>
+  <text x="358" y="769" class="t-sub">若核查方未编写该叶代码，其结论可作主控独立复核依据</text>
+
+  <path d="M 712 710 C 724 710, 724 494, 678 494" class="line-warn" stroke-dasharray="4 3" marker-end="url(#arr-warn)" />
+  <path d="M 648 642 C 648 664, 336 664, 324 646" class="line-ok" stroke-dasharray="3 3" marker-end="url(#arr-ok)" />
+
+  <!-- 阶段终：归档 -->
+  <path d="M 164 780 L 164 812" class="line-ok" marker-end="url(#arr-ok)" />
+  <text x="174" y="801" class="t-sub" style="fill: #3FB950;">顶层活动节点全部 [x] 且队列清空</text>
+
+  <rect x="8" y="816" width="704" height="82" rx="12" class="box-ok" />
+  <text x="24" y="837" class="t-sec" style="fill: #3FB950;">阶段终 · 里程碑收尾与归档</text>
+  <text x="24" y="861" class="t-body">
+    <tspan class="t-cmd" style="fill: #3FB950;">/justplan-init（归档）</tspan><tspan>  经二次确认，把计划树、specs/ 与 reviews/ 整套移入 </tspan><tspan class="t-mono" style="font-weight: 700;">plans/archive/&lt;里程碑&gt;/</tspan>
+  </text>
+  <text x="24" y="882" class="t-sub">效果：业务代码干干净净提交到 Git · 过程文件本地留档可追溯 · 随时开启下一轮新计划</text>
+  </g>
+</svg>
