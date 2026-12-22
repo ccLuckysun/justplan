@@ -123,6 +123,23 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 
 很多 plan 工具（如 `superpowers`）在执行阶段默认绑定 `subagents` 等固定套路，短期看省事，宿主 AI Agent 迭代后却可能变得笨重。新版本原生带来 `/teamwork`、`/swarm`、subagents 或多 Agent 总控时，旧 Skill 里写死的流程会拖累效果。justplan 把计划与执行完全解耦，只负责写清一份可验收的计划手册：简单任务直接 `/justplan-run 1`，复杂任务则在对话里指定 `/justplan-run 1，配合 /swarm 并行推进`，让宿主按最新原生能力执行，同时遵守计划边界和验收要求。这样不绑架执行器，也不会随宿主升级过时。
 
+### 与 `superpowers` 的核心差异
+
+`superpowers` 与 `justplan` 面向不同的协作哲学：前者是一套**重型全自动软件工程流水线**（先一次性写清详规，再由 AI 连续推进并自行裁决歧义），后者是一套**轻量人机协同计划树**（先定粗框架、按需递归细化、步步交证据验收）。
+
+| 对比维度 | `justplan` | `superpowers` |
+|---|---|---|
+| 规划颗粒度 | **延迟细化**：开局只写 3–5 步粗框架与验收口径，走到哪步复杂再 `phase` 递归拆子树、`discuss` 补 `specs/` | **一次性详规**：前期即写清精确文件路径、接口签名、单测步骤与每步提交命令 |
+| 推进节奏与决策权 | **人机把关、遇险即停**：默认每步停在 `[?]` 等验收；遇 `[人工]` 或阻塞立刻停靠，仅在显式打标/托管下局部放权 | **连续自动推进**：强调不停靠（`Rulings, not stalls`），遇歧义由 AI 自行裁决并记入账本继续往前跑 |
+| 执行器绑定 | **完全解耦**：不绑固定编排，可自由搭配单 Agent、`/swarm`、`/teamwork`、子 Agent 或 Orca Bot | **强绑定固定流水线**：内置独立 worktree、TDD（RED→GREEN）与每任务 implementer / reviewer 子 Agent 修复循环 |
+| Git 行为 | 默认通过本地 `.git/info/exclude` 隔离 `plans/`，不改 `.gitignore`，过程不替用户产生 commit | 强调在独立 worktree 中按任务频繁 `git commit`，计划文档常写入仓库内目录 |
+| 适用范围与中途手改 | 通用多步交付（研发、重构、部署、报告发布等）；原生提供 `justplan-check`，随时兼容手工改动或外部 AI 接入 | 纯软件编码与易写单测的 TDD 任务；依赖其内置账本与逐任务提交节奏 |
+| 成本与跨窗口接力 | 轻量可控，根末尾维护续跑队列，换窗口、切模型或切客户端即可无缝接力 | 每步新开子 Agent 与双审质量强，但 Token 与上下文开销相对更高 |
+
+- **适合用 `superpowers`**：需求已完全明确、属于纯编码且易做 TDD 闭环的任务，希望在独立 worktree 中放手让 AI 一气呵成跑完再看整条分支。
+- **适合用 `justplan`**：需求需边做边细化、穿插人工操作/主观审阅或非纯 TDD 工作，希望掌控提交与验收权，并支持随时打断、手改或跨窗口/跨模型续跑。
+- 两者定位互补，同一任务建议选定其一，避免同时混用两套计划系统。
+
 这是能力边界的高层对照，具体行为仍以宿主版本和配置为准。
 
 ### 适合谁
@@ -157,6 +174,14 @@ git clone --depth 1 https://github.com/ccLuckysun/justplan.git "$tmp_dir/justpla
 ## 工作方式
 
 AI 开发是个黑盒。你不知道它为什么这么改，也不知道它有没有做完。把一切都交给它，容易得到一堆跑得通但没人要的代码。justplan 把黑盒拆成**你能看懂、能打断、能验收的小步**。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/workflow-architecture.dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/workflow-architecture.light.svg" />
+    <img src="./assets/workflow-architecture.light.svg" alt="justplan 工作流全景图：阶段 0 立项与 .git/info/exclude 本地隔离、左侧计划树数据结构、右侧按需入口与验收门禁闭环，以及最终里程碑归档" width="100%" />
+  </picture>
+</p>
 
 **先定框架，别一上来就抠细节。** 开局只写清目标和几步大框架，说明每步由谁做、做完什么算合格。范围没定死的先留作阶段，等真正要做时再展开。
 
@@ -398,6 +423,7 @@ justplan/
 │   ├── hero.png / hero.en.png    # Kubernetes 计划对比图
 │   ├── demo.gif                  # 30 秒闭环演示
 │   ├── orca-bot-demo.gif / orca-bot-demo.en.gif  # Orca Bot 主控分派演示
+│   ├── workflow-architecture.{light,dark}.svg    # 工作流与计划树矢量图（含 .en 双语版）
 │   ├── social-preview.png        # 1280×640 分享图
 │   └── git-isolation.png / git-isolation.en.png
 ├── examples/quick-demo/          # 可复现最小样例
