@@ -123,15 +123,15 @@ Many plan tools, including `superpowers`, bind execution to fixed `subagents` or
 
 | Dimension | `justplan` | `superpowers` |
 |---|---|---|
-| Planning granularity | **Deferred expansion**: starts with a 3–5 step frame and acceptance criteria; expands subtrees with `phase` and adds `specs/` only when needed | **Up-front detailed spec**: specifies exact file paths, signatures, test steps, and per-task commit commands before coding |
+| Planning granularity | **Deferred expansion**: starts with a few big steps and acceptance criteria; expands subtrees with `phase` and adds `specs/` only when needed | **Up-front detailed spec**: specifies exact file paths, signatures, test steps, and per-task commit commands before coding |
 | Execution cadence & authority | **Gated and interruptible**: stops at `[?]` for review by default and pauses on `[Human]` or blockers; delegates only when explicitly tagged or opted in | **Continuous execution**: discourages pausing between tasks (`Rulings, not stalls`); the agent resolves ambiguities into a ledger and keeps going |
 | Executor coupling | **Fully decoupled**: works with a single agent, `/swarm`, `/teamwork`, native subagents, or Orca Bot without dictating a runtime | **Fixed pipeline**: built around isolated worktrees, TDD (RED→GREEN), and per-task implementer/reviewer subagent fix loops |
 | Git behavior | Isolates `plans/` locally via `.git/info/exclude` without touching `.gitignore`; creates no automatic commits during execution | Uses dedicated worktrees and frequent per-task commits; plan files are typically stored inside the repository |
 | Scope & manual edits | General multi-step delivery (code, refactors, rollouts, reports); `justplan-check` reconciles manual edits or external agent work read-only | Pure software engineering with strong unit-test/TDD loops; relies on its internal ledger and commit cadence |
-| Cost & cross-window resume | Lightweight with a root resume queue; resumes cleanly across windows, models, or agent clients | Fresh subagents and per-task reviews are thorough, with higher token and context overhead |
+| Cost & cross-window resume | Lightweight with a root resume queue; resumes cleanly across windows or a used-up quota | Fresh subagents and per-task reviews are thorough, with higher token and context overhead |
 
 - **Choose `superpowers`** when requirements are already locked in, the work is pure coding with clear TDD loops, and you want an agent to run end-to-end in an isolated worktree before reviewing the full branch.
-- **Choose `justplan`** when requirements evolve step by step, the workflow mixes manual actions, visual/judgment reviews, or non-TDD deliverables, or you want strict commit/acceptance control with easy handoffs across windows and models.
+- **Choose `justplan`** when requirements evolve step by step, the workflow mixes manual actions, visual/judgment reviews, or non-TDD deliverables, or you want strict commit/acceptance control with easy handoffs across windows.
 - The two approaches are complementary; pick one per task rather than mixing both planning systems at once.
 
 This is a high-level boundary comparison. Exact behavior depends on the host version and configuration.
