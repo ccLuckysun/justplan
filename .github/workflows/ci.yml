@@ -5,6 +5,11 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -191,13 +196,18 @@ jobs:
           markdown_link = re.compile(
               r"!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+['\"][^)]*['\"])?\)"
           )
-          html_link = re.compile(r"\b(?:href|src)\s*=\s*['\"]([^'\"]+)['\"]", re.IGNORECASE)
+          html_link = re.compile(r"\b(href|src|srcset)\s*=\s*['\"]([^'\"]+)['\"]", re.IGNORECASE)
 
           def targets_in_line(line):
               for match in markdown_link.finditer(line):
                   yield match.group(1) or match.group(2)
-              for match in html_link.finditer(line):
-                  yield match.group(1)
+              for attr, value in html_link.findall(line):
+                  if attr.lower() == "srcset":
+                      for candidate in value.split(","):
+                          if parts := candidate.split():
+                              yield parts[0]
+                  else:
+                      yield value
 
           def check_readme(path):
               in_fence = False
